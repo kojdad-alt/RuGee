@@ -171,7 +171,7 @@ import {
   MIN_RYCHLOST_CEPU, RYCHLOST_RANY_CEPU, ranaCepu, delkaRetezu, ZRANI_SEMINKA, POMER_KERE, MAX_SEMINEK,
   RYCHLOST_KORENE, MAX_BEHU_KORENE, IMUNITA_KORENU, ZPOMALENI_DRZENEHO_BOSSE, TIK_KORENU, MAX_KORENU,
   ROZESTUP_STOPY, MAX_PLAMENU, RYCHLOST_KAMENE, ZRYCHLENI_KAMENE, MAX_RYCHLOST_KAMENE, RUST_RANY_KAMENE, POLOMER_KAMENE,
-  VOLNY_LET, ZIVOT_KAMENE, MAX_KAMENU,
+  VOLNY_LET, ZIVOT_KAMENE, MAX_KAMENU, MAX_GRANATU, LET_GRANATU,
   HROZBA, ELITA, silaHrozby, textHrozby, POLOMER_OBLAKU, prevaha,
   zasah, kratkeCislo, TRVANI_CISLA, SLUCOVANI_CISEL, MAX_CISEL, NAD_PRAHEM,
   TRVANI_OTEVRENI, PRVNI_VLNA_HRDINY, ZPOMALENI_SITE_BOSSE, nasadKus, sundejKus, ziskejKus, rozhodniKus, seznamVystroje,
@@ -977,7 +977,8 @@ if (!(sB.jiskra.nabiti < sO.jiskra.nabiti && sB.blesk.nabiti < sO.blesk.nabiti
   && sB.trny.nabiti < sO.trny.nabiti && sB.zrcadlo.rychlost > sO.zrcadlo.rychlost
   && sB.svetlusky.nabiti < sO.svetlusky.nabiti && sB.mraz.nabiti < sO.mraz.nabiti
   && sB.zvon.nabiti < sO.zvon.nabiti && sB.cep.rozmach > sO.cep.rozmach && sB.seminka.nabiti < sO.seminka.nabiti
-  && sB.korene.nabiti < sO.korene.nabiti && sB.stopa.tik < sO.stopa.tik && sB.prak.nabiti < sO.prak.nabiti)) {
+  && sB.korene.nabiti < sO.korene.nabiti && sB.stopa.tik < sO.stopa.tik && sB.prak.nabiti < sO.prak.nabiti
+  && sB.granat.nabiti < sO.granat.nabiti)) {
   chybyTrid.push('kratší nabíjení Bouřliváka nezrychlilo všechny zbraně');
 }
 
@@ -1366,7 +1367,7 @@ const dosahLucerny1 = staty(novaHra(vytvorRng(seminko), 'svetlonos')).lucerna.do
 const kdeBedna = {
   jiskra: [150, 0], lucerna: [dosahLucerny1 - 10, 0], krumpace: [64, 0], blesk: [200, 0], trny: [150, 0], zrcadlo: [34, 0],
   svetlusky: [150, 0], mraz: [150, 0], zvon: [80, 0], cep: [52, 0], seminka: [40, 0], korene: [150, 0], stopa: [16, 0],
-  prak: [150, 0],
+  prak: [150, 0], granat: [150, 0],
 };
 const rozbiteZbrani = {};
 for (const id of Object.keys(ZBRANE)) {
@@ -2611,7 +2612,7 @@ const pasivyZbrani = { zbrane: {} };
     Object.assign(h.hrdina, VSE);
     const st = staty(h)[id];
     const z5 = zaklad5(id);
-    const nejvic = { odhozen: 0, otres: 0, dosvit: 0, drzen: 0, omracen: 0, mraz: 0, hori: 0, blesku: 0, strel: 0, kamen: 0, trs: 0, zona: 0, seminko: 0, plamen: 0, bocnich: 0 };
+    const nejvic = { odhozen: 0, otres: 0, dosvit: 0, drzen: 0, omracen: 0, mraz: 0, hori: 0, blesku: 0, strel: 0, kamen: 0, trs: 0, zona: 0, seminko: 0, plamen: 0, granat: 0, bocnich: 0 };
     for (let t = 0; t < 15; t += DT) {
       h.hrdina.nezranitelny = 1;
       aktualizuj(h, DT, rozhodni(h, t), SIRKA, VYSKA);
@@ -2620,7 +2621,7 @@ const pasivyZbrani = { zbrane: {} };
       if (h.obchod) odejdiOdKupce(h);
       for (const n of h.nepratele) for (const co of ['odhozen', 'otres', 'dosvit', 'drzen', 'omracen', 'mraz', 'hori']) nejvic[co] = Math.max(nejvic[co], n[co] || 0);
       nejvic.blesku = Math.max(nejvic.blesku, h.blesky.length);
-      for (const [co, pole, f] of [['strel', 'strely', 'zivot'], ['kamen', 'oblazky', 'zivot'], ['trs', 'trny', 'trvani'], ['zona', 'ledoveZony', 'trvani'], ['seminko', 'seminka', 'trvani'], ['plamen', 'plameny', 'trvani']]) {
+      for (const [co, pole, f] of [['strel', 'strely', 'zivot'], ['kamen', 'oblazky', 'zivot'], ['trs', 'trny', 'trvani'], ['zona', 'ledoveZony', 'trvani'], ['seminko', 'seminka', 'trvani'], ['plamen', 'plameny', 'trvani'], ['granat', 'granaty', 'trvani']]) {
         for (const o of h[pole]) nejvic[co] = Math.max(nejvic[co], o[f]);
       }
       for (const pl of h.plameny) nejvic.bocnich = Math.max(nejvic.bocnich, pl.bocni?.length ?? 0);
@@ -2636,6 +2637,7 @@ const pasivyZbrani = { zbrane: {} };
       mraz: nejvic.zona > z5.trvani * 1.5 && nejvic.mraz > DOZNIVANI_MRAZU, zvon: nejvic.omracen > z5.omraceni * 1.5 && nejvic.odhozen > TRVANI_ODHOZENI * 1.5,
       cep: nejvic.odhozen > TRVANI_ODHOZENI * 1.5, seminka: nejvic.seminko > z5.trvani * 1.5, korene: nejvic.drzen > z5.trvani * 1.5,
       stopa: nejvic.plamen > z5.trvani * 1.5 && nejvic.hori > z5.hori * 1.5, prak: nejvic.kamen > ZIVOT_KAMENE,
+      granat: nejvic.granat > z5.trvani * 1.5,
     }[id];
     // Co má Příval u které zbraně přidat i ve hře (u ostatních stačí čísla: kusy čtou přímo ze staty).
     const vic = { blesk: nejvic.blesku >= 2, lucerna: h.zasahuUhliky > 0, stopa: nejvic.bocnich === VSE.prival }[id] ?? st[ZBRANE[id].pasivy.prival] === z5[ZBRANE[id].pasivy.prival] + VSE.prival;
@@ -3174,6 +3176,8 @@ for (const n of [1, ...Object.values(TRIDY).map((t) => t.nasobky.nabijeni ?? 1)]
   if (MAX_KORENU < ko.pocet * Math.ceil((MAX_BEHU_KORENE + ko.trvani) / ko.nabiti)) chybyUrovni.push(`na stropu kořenů (nabíjení ${n}) víc kořenů, než unese MAX_KORENU`);
   const pr = statyZbrane('prak', 200, n);
   if (MAX_KAMENU < pr.pocet * Math.ceil(ZIVOT_KAMENE / pr.nabiti)) chybyUrovni.push(`na stropu praku (nabíjení ${n}) víc kamenů, než unese MAX_KAMENU`);
+  const gr = statyZbrane('granat', 200, n);
+  if (MAX_GRANATU < gr.pocet * Math.ceil((LET_GRANATU + gr.trvani) / gr.nabiti)) chybyUrovni.push(`na stropu granátů (nabíjení ${n}) víc sudů, než unese MAX_GRANATU`);
 }
 // Plameny se na žádné úrovni nevejdou do MAX_PLAMENU až za hrdinou, který běží 400 px/s (rychleji neběhá ani
 // s Botami na stropu).

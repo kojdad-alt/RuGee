@@ -333,6 +333,15 @@ const EFEKTY = {
       hlas(e, t, { f: 620 * Math.min(2, 1 + (Math.max(1, odraz) - 1) * 0.12), delka: 0.035, h: 0.016 });
     },
   },
+  // Sudový granát: krátké hvízdnutí a tlumený výbuch, tišší než bomba z bedny.
+  granat: {
+    mezera: 0.12,
+    hraj(t, e) {
+      hlas(e, t, { f: 740, f2: 280, delka: 0.06, h: 0.01, vlna: 'triangle' });
+      sumik(e, t + 0.04, { delka: 0.22, h: 0.03, fl: { typ: 'lowpass', f: 900, f2: 120 } });
+      hlas(e, t + 0.04, { f: 120, f2: 48, delka: 0.18, h: 0.028, vlna: 'sine' });
+    },
+  },
 
   // Zásahy, smrt nepřátel a bedny.
   zasah: {

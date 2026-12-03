@@ -41,6 +41,7 @@ const BARVY_CASTIC = {
   bludicka: ['#7f9cf0', '#dfe8ff', '#fff3b0'],
   pavoucek: ['#3b2a4a', '#6b4c8a', '#ff5a5a'],
   kamen: ['#8d9098', '#53565e', '#c9ccd2'],
+  granat: ['#ffb347', '#e5484d', '#2e2d3a'],
   kokon: ['#e4f6f3', '#c9ccd2', '#9fc8c6'],
   // obláček, ze kterého vyleze nepřítel kruhu obklíčení
   stin: ['#1b1622', '#3b2a4a', '#5c5b70'],
@@ -1249,6 +1250,50 @@ function vybuchySeminek(ctx, hra, naObrazovce) {
   }
 }
 
+// Sudový granát: v letu oblouk a rostoucí kruh dopadu, po výbuchu záblesk a hořící kráter.
+function granatyNaZemi(ctx, hra, naObrazovce, sirka, vyska) {
+  const obr = sprity.granat;
+  for (const g of hra.granaty ?? []) {
+    const q = naObrazovce(g);
+    if (q.x < -g.polomer - 30 || q.y < -g.polomer - 50 || q.x > sirka + g.polomer + 30 || q.y > vyska + g.polomer + 30) continue;
+    if (!g.horici) {
+      const t = Math.min(1, g.let / g.fuse);
+      ctx.save();
+      ctx.fillStyle = `rgba(255,90,60,${(0.12 + 0.28 * t).toFixed(3)})`;
+      kruhNaZemi(ctx, q.x, q.y, g.polomer * (0.35 + 0.65 * t));
+      ctx.restore();
+      const w = obr.width * MERITKO;
+      const oblouk = Math.sin(Math.PI * t) * 22;
+      const perioda = 0.28 - 0.18 * t;
+      const blik = t > 0.35 && g.let % perioda < perioda / 2;
+      ctx.drawImage(blik ? prebarvi(obr, 'rgba(255,90,60,0.7)') : obr, Math.round(q.x - w / 2), Math.round(q.y - w / 2 - oblouk), w, w);
+      continue;
+    }
+    const zbyva = Math.max(0, Math.min(1, g.zivot / (g.trvani || 1)));
+    ctx.save();
+    ctx.globalAlpha = 0.35 + 0.45 * zbyva;
+    ctx.fillStyle = 'rgba(122,43,46,0.55)';
+    kruhNaZemi(ctx, q.x, q.y, g.polomer * 0.72, true);
+    ctx.fillStyle = zbyva > 0.5 ? '#ffb347' : '#e5484d';
+    kruhNaZemi(ctx, q.x, q.y, g.polomer * 0.72);
+    ctx.restore();
+  }
+  for (const vb of hra.vybuchyGranatu ?? []) {
+    const p = naObrazovce(vb);
+    const t = 1 - vb.zivot / (vb.max || 0.35);
+    const r = vb.polomer * (0.45 + 0.55 * t);
+    ctx.save();
+    ctx.globalAlpha = 1 - t * 0.85;
+    ctx.fillStyle = 'rgba(255,200,80,0.5)';
+    kruhNaZemi(ctx, p.x, p.y, vb.polomer * (0.25 + t * 0.4), true);
+    ctx.fillStyle = '#ff5a3c';
+    kruhNaZemi(ctx, p.x, p.y, Math.max(MERITKO, r - MERITKO));
+    ctx.fillStyle = '#ffb347';
+    kruhNaZemi(ctx, p.x, p.y, r);
+    ctx.restore();
+  }
+}
+
 // Kořeny: kořen v zemi táhne za sebou prasklou zem (tmavé pixely po své cestě) a na špičce hrbolek hlíny, ze
 // kterého odskakují hroudy. Vyražený kořen: rozrytá zem v poloměru a z ní trčí kořeny (rostou ze země, špičky
 // první, kývou se a na konci zase zalezou), prasklina za ním zmizí.
@@ -2344,6 +2389,7 @@ export function kresli(ctx, hra, { cislaPoskozeni = true, horni = HORNI_BARY, sv
     ledovaZona(ctx, z, p.x, p.y, hra.cas);
   }
   seminkaNaZemi(ctx, hra, naObrazovce, sirka, vyska);
+  granatyNaZemi(ctx, hra, naObrazovce, sirka, vyska);
   plamenyStopy(ctx, hra, naObrazovce, sirka, vyska);
   koreny(ctx, hra, naObrazovce, sirka, vyska);
   utokyNaZemi(ctx, hra, naObrazovce);

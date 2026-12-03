@@ -532,6 +532,7 @@ export default {
     korene: { nazev: 'Svěrák', popis: 'Kořeny svírají o 40 % silněji.' },
     stopa: { nazev: 'Pohřební oheň', popis: 'Plameny pálí o 40 % víc.' },
     prak: { nazev: 'Šťastný prak', popis: 'Kameny z praku bolí o 40 % víc.' },
+    granat: { nazev: 'Sudová salva', popis: 'Sudy bouchají o 40 % víc.' },
   },
   // Zbraně: popis = řádek karty za úrovně 1–5, dal.texty = co přidá každá třetí úroveň nad pátou.
   zbrane: {
@@ -709,6 +710,19 @@ export default {
       ],
       dal: {
         texty: { pocet: '+1 odraz', nabiti: 'Rychlejší střelba', velikost: 'Delší odrazy' },
+      },
+    },
+    granat: {
+      nazev: 'Sudový granát',
+      popis: [
+        'Házíš sud, který po chvíli bouchne a nechá hořet kráter.',
+        '+1 sud',
+        'Větší výbuch, kráter hoří déle',
+        '+1 sud',
+        'Těžší nálož',
+      ],
+      dal: {
+        texty: { pocet: '+1 sud', velikost: 'Větší výbuch', nabiti: 'Častější hody' },
       },
     },
   },

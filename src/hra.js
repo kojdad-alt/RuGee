@@ -124,6 +124,16 @@ export const ZBRANE = {
     },
     pasivy: { rozpeti: ['skok', 'dosah'], vydrz: ['zivot', 'volny'], prival: 'pocet' },
   },
+  granat: {
+    ikona: 'granat',
+    // Dvakrát častěji než ostatní zbraně: se stejnou vahou semínko 1 dostalo silnější karty a bot přežil 10 minut.
+    vaha: 2,
+    // Kusů nejvýš 6: víc sudů naráz by MAX_GRANATU nestačilo, než dohoří.
+    dal: {
+      poradi: ['pocet', 'velikost', 'nabiti'], poskozeni: ['poskozeni'], pocet: 'pocet', velikost: ['polomer'], nabiti: ['nabiti'], maxPocet: 6,
+    },
+    pasivy: { rozpeti: ['polomer', 'dosah'], vydrz: ['trvani'], prival: 'pocet' },
+  },
 };
 pripojTexty(ZBRANE, 'zbrane');
 
@@ -147,6 +157,7 @@ export const EVOLUCE = {
   korene: { pasiva: 'trnovaZbroj' },
   stopa: { pasiva: 'upiriZub' },
   prak: { pasiva: 'stesti' },
+  granat: { pasiva: 'boty' },
 };
 pripojTexty(EVOLUCE, 'evoluce');
 
@@ -1423,6 +1434,9 @@ export function novaHra(rng, idTridy = VYCHOZI_TRIDA, vylepseni = {}, idMapy = V
     zasahuKamenem: 0,
     odrazu: 0,
     odSkal: 0,
+    // Sudový granát: granaty = sudy v letu i hořící krátery, vybuchyGranatu = záblesky výbuchů.
+    granaty: [],
+    vybuchyGranatu: [],
     // Pasivy: losuPasiv = počítadlo losů kritických zásahů a ozvěn (losPasiv), ozvenyZasahu = zásahy, které
     // ještě jednou dopadnou, dozvuky = kroužky na místě ozvěny (jen na pohled), uhelUhliku = kde krouží uhlíky
     // lucerny. kritu, zasahuUhliky, ozvenVystrelu, ozvenZasahu a otreseno jsou počítadla pro simulaci.
@@ -2532,7 +2546,7 @@ function vybuch(hra, sirka, vyska) {
   zvuk(hra, 'bomba');
   hra.vybuch = TRVANI_VYBUCHU;
   hra.tres = TRVANI_TRESU;
-  hra.oznameni = { text: t('hra.bomba'), zivot: 1.2 };
+  hra.oznameni = hra.oznameni && hra.oznameni.zivot >= 2 ? hra.oznameni : { text: t('hra.bomba'), zivot: 1.2 };
 }
 
 // Zbraně neví o duchovi, který je zrovna schovaný.
@@ -2989,6 +3003,12 @@ const CISLA_ZBRANI = {
   prak: (p, n) => ({
     pocet: 1 + (p >= 4), odrazy: 2 + 2 * (p >= 2), nabiti: (p >= 3 ? 1.1 : 1.5) * n, poskozeni: p >= 5 ? 20 : 13, dosah: 300, skok: 150,
     zivot: ZIVOT_KAMENE, volny: VOLNY_LET,
+  }),
+  // granat: pocet sudů naráz (každý na jiného, dokud cíle stačí), dosah = kam až hází, polomer = výbuchu,
+  // trvani = jak dlouho po výbuchu hoří kráter, poskozeni = rána výbuchem (kráter pálí slaběji)
+  granat: (g, n) => ({
+    pocet: 1 + (g >= 2) + (g >= 4), nabiti: 2.4 * n, dosah: 230, polomer: g >= 3 ? 42 : 30,
+    poskozeni: g >= 5 ? 22 : 14, trvani: g >= 3 ? 1.15 : 0.75,
   }),
 };
 
@@ -4019,6 +4039,99 @@ function letiKameny(hra, dt, s) {
   if (hra.padleKameny.length > MAX_KAMENU) hra.padleKameny.splice(0, hra.padleKameny.length - MAX_KAMENU);
 }
 
+// Sudový granát letí k cíli LET_GRANATU s a pak bouchne. Kráter hoří trvani s a každý tik pálí, kdo v něm stojí.
+export const LET_GRANATU = 0.42;
+const TIK_GRANATU = 0.45;
+const ODHOZENI_GRANATU = 36;
+const ZAR_KRATERU = 0.22;
+export const MAX_GRANATU = 48;
+const TRVANI_VYBUCHU_GRANATU = 0.35;
+
+// Cíle nové salvy: nejbližší viditelní nepřátelé v dosahu, každý sud na jiného, dokud stačí. Když není na koho,
+// sudy letí na nejbližší bedny (bez cíle zbraň čeká nabitá).
+function cileGranatu(hra, st) {
+  const { hrdina } = hra;
+  const blizko = (o) => vzdalenost(o, hrdina) < st.dosah;
+  const nepratele = hra.nepratele
+    .filter((n) => n.hp > 0 && viditelny(n) && blizko(n))
+    .sort((a, b) => vzdalenost(a, hrdina) - vzdalenost(b, hrdina));
+  const bedny = hra.bedny
+    .filter((b) => !b.rozbita && blizko(b))
+    .sort((a, b) => vzdalenost(a, hrdina) - vzdalenost(b, hrdina));
+  const zdroj = nepratele.length ? nepratele : bedny;
+  const cile = [];
+  for (let i = 0; i < st.pocet && zdroj.length; i++) cile.push(zdroj[Math.min(i, zdroj.length - 1)]);
+  return cile;
+}
+
+function hodGranaty(hra, st) {
+  const { hrdina } = hra;
+  const cile = cileGranatu(hra, st);
+  for (const cil of cile) {
+    hra.granaty.push({
+      x: hrdina.x, y: hrdina.y, odX: hrdina.x, odY: hrdina.y, tx: cil.x, ty: cil.y,
+      let: 0, fuse: LET_GRANATU, horici: false, zivot: 0, tik: TIK_GRANATU,
+      polomer: st.polomer, poskozeni: st.poskozeni, trvani: st.trvani,
+    });
+  }
+  if (hra.granaty.length > MAX_GRANATU) hra.granaty.splice(0, hra.granaty.length - MAX_GRANATU);
+  return cile.length;
+}
+
+// Výbuch: rána všem viditelným v poloměru, odhození (bosse ne), rozbité bedny a hořící kráter.
+function vybuchGranatu(hra, g) {
+  g.horici = true;
+  g.zivot = g.trvani;
+  g.tik = TIK_GRANATU;
+  zvuk(hra, 'granat');
+  hra.tres = Math.max(hra.tres, TRVANI_TRESU * 0.35);
+  hra.vybuchyGranatu.push({ x: g.x, y: g.y, polomer: g.polomer, zivot: TRVANI_VYBUCHU_GRANATU, max: TRVANI_VYBUCHU_GRANATU });
+  for (const n of hra.nepratele) {
+    if (n.hp <= 0 || !viditelny(n) || vzdalenost(n, g) >= g.polomer + n.polomer / 2) continue;
+    zasah(hra, n, g.poskozeni, false, 'granat');
+    odhodNepritele(n, g, ODHOZENI_GRANATU);
+  }
+  for (const b of hra.bedny) {
+    if (!b.rozbita && vzdalenost(b, g) < g.polomer + POLOMER_BEDNY / 2) rozbij(hra, b);
+  }
+  rozprsk(hra, g.x, g.y, 'granat', 8);
+}
+
+function letiGranaty(hra, dt, s) {
+  const zb = hra.zbrane.granat;
+  if (zb) {
+    zb.nabiti = (zb.nabiti ?? 0) - dt;
+    if (zb.nabiti <= 0 && hodGranaty(hra, s.granat)) {
+      zb.nabiti = s.granat.nabiti;
+      ozvi(hra, zb);
+    }
+    ozvenaVystrelu(hra, zb, dt, () => hodGranaty(hra, s.granat));
+  }
+  for (const g of hra.granaty) {
+    if (!g.horici) {
+      g.let += dt;
+      const t = Math.min(1, g.let / g.fuse);
+      g.x = g.odX + (g.tx - g.odX) * t;
+      g.y = g.odY + (g.ty - g.odY) * t;
+      if (t >= 1) vybuchGranatu(hra, g);
+      continue;
+    }
+    g.zivot -= dt;
+    g.tik -= dt;
+    if (g.tik > 0) continue;
+    g.tik = TIK_GRANATU;
+    const r = g.polomer * 0.72;
+    for (const n of hra.nepratele) {
+      if (n.hp > 0 && viditelny(n) && vzdalenost(n, g) < r + n.polomer / 2) {
+        zasah(hra, n, Math.max(1, Math.round(g.poskozeni * ZAR_KRATERU)), false, 'granat');
+      }
+    }
+  }
+  hra.granaty = hra.granaty.filter((g) => !g.horici || g.zivot > 0);
+  for (const v of hra.vybuchyGranatu) v.zivot -= dt;
+  hra.vybuchyGranatu = hra.vybuchyGranatu.filter((v) => v.zivot > 0);
+}
+
 // Výbava bossů. Po každé změně výbavy se spočítá znovu, co celá dává (ucinekVystroje), a do vlastností hrdiny
 // se promítne jen rozdíl proti minulému stavu: životy přičíst (přibyté i doléčí), násobky vydělit starým
 // a vynásobit novým, zbroj nastavit. Sundaný kus tak vrátí hrdinu přesně tam, kde byl.
@@ -4763,6 +4876,7 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
   rostouKoreny(hra, dt, s);
   ohnivaStopa(hra, dt, s);
   letiKameny(hra, dt, s);
+  letiGranaty(hra, dt, s);
   // Rázová vlna z výbavy Strážce
   razoveVlny(hra, dt);
   // Ozvěny zásahů (pasiva Ozvěna)
@@ -4803,7 +4917,8 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
       } else if (p.druh === 'vejce') {
         hra.vajec += 1;
         zvuk(hra, 'vejce');
-        hra.oznameni = { text: t('hra.vejce'), zivot: 2 };
+        // Čerstvé ohlášení příchodu (ještě skoro celé 3 s) nesebereme: jinak vejce ve stejném snímku smaže nápis.
+        if (!hra.oznameni || hra.oznameni.zivot < 2) hra.oznameni = { text: t('hra.vejce'), zivot: 2 };
       } else if (p.druh === 'bomba') {
         vybuch(hra, sirka, vyska);
         bouchlo = true;
@@ -5178,7 +5293,7 @@ export function nabidka(hra, minimum = 'bezna') {
     ...Object.keys(ZBRANE).map((id) => ['zbran', id]),
     ...Object.keys(PASIVY).map((id) => ['pasiva', id]),
   ];
-  const vaha = ([druh, id]) => (druh === 'pasiva' ? PASIVY[id].vaha ?? 1 : 1);
+  const vaha = ([druh, id]) => (druh === 'pasiva' ? PASIVY[id].vaha ?? 1 : ZBRANE[id].vaha ?? 1);
   const vybrane = [];
   while (vybrane.length < 3 && moznosti.length) {
     let los = hra.rng.dalsi() * moznosti.reduce((a, m) => a + vaha(m), 0);

@@ -33,6 +33,7 @@ const B = {
   vybuch: [1, 0.86, 0.62],
   oziveni: [0.5, 0.61, 0.94],
   seminko: [0.95, 0.79, 0.3],
+  granat: [1, 0.45, 0.16],
   mraz: [0.62, 0.86, 1],
   odlesk: [0.9, 0.96, 1],
   lava: [1, 0.48, 0.18],
@@ -208,6 +209,22 @@ export function sberSvetel(pole, hra, pohled) {
     const vb = vybuchy[i];
     const t = 1 - vb.zivot / TRVANI_VYBUCHU_SEMINKA;
     pridej(vb.x - kx, vb.y - ky, vb.polomer * 1.8, B.seminko, 1.3 * (1 - t), 0.3);
+  }
+  const granaty = hra.vybuchyGranatu ?? PRAZDNE;
+  for (let i = 0; i < granaty.length; i++) {
+    const vb = granaty[i];
+    const t = 1 - vb.zivot / (vb.max || 0.35);
+    pridej(vb.x - kx, vb.y - ky, vb.polomer * 1.6, B.granat, 1.35 * (1 - t), 0.25);
+  }
+  const kratery = hra.granaty ?? PRAZDNE;
+  for (let i = 0; i < kratery.length; i++) {
+    const g = kratery[i];
+    if (!g.horici) {
+      pridej(g.x - kx, g.y - ky, 22, B.granat, 0.45, 0.15);
+      continue;
+    }
+    const zhasina = Math.min(1, g.zivot / (g.trvani || 1));
+    pridej(g.x - kx, g.y - ky, g.polomer * 0.9, B.plamen, 0.4 * zhasina, 0.3);
   }
   const roztristeni = hra.roztristeni ?? PRAZDNE;
   for (let i = 0; i < roztristeni.length; i++) {

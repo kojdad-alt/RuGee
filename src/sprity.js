@@ -1442,6 +1442,17 @@ const SPRITY = {
     'GGDD',
     '.DD.',
   ],
+  // Sudový granát: ikona je soudek s doutnákem. Ve hře letí ten samý soudek a po dopadu bouchne.
+  granat: [
+    '......Yo',
+    '.....h.Y',
+    '.NNNNNN.',
+    'NoooooN.',
+    'NooEEoN.',
+    'NoooooN.',
+    '.NNNNNN.',
+    '........',
+  ],
   krumpac: [
     '.ppppp..',
     'p..h..p.',

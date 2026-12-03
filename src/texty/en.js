@@ -511,6 +511,7 @@ export default {
     korene: { nazev: 'The Vice', popis: 'The roots squeeze 40% harder.' },
     stopa: { nazev: 'Funeral Fire', popis: 'The flames burn 40% hotter.' },
     prak: { nazev: 'Lucky Sling', popis: 'Stones from the sling hit 40% harder.' },
+    granat: { nazev: 'Barrel Volley', popis: 'The barrels hit 40% harder.' },
   },
   zbrane: {
     jiskra: {
@@ -642,6 +643,17 @@ export default {
         'Heavier stone',
       ],
       dal: { texty: { pocet: '+1 bounce', nabiti: 'Faster shooting', velikost: 'Longer bounces' } },
+    },
+    granat: {
+      nazev: 'Barrel Grenade',
+      popis: [
+        'You toss a barrel. It bursts after a moment and leaves a burning crater.',
+        '+1 barrel',
+        'Bigger burst, the crater burns longer',
+        '+1 barrel',
+        'Heavier charge',
+      ],
+      dal: { texty: { pocet: '+1 barrel', velikost: 'Bigger burst', nabiti: 'More frequent throws' } },
     },
   },
   pasivy: {
