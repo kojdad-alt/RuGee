@@ -1,5 +1,5 @@
 import { vytvorRng } from './rng.js';
-import { novaHra, aktualizuj, vyber, rozhodniKus, TRIDY, kup, odejdiOdKupce, prehod, PORADI_ZBOZI, hrozbaNavic, dejLektvary, vypijLektvar, spojZbran, EVOLUCE, SVATYNE } from './hra.js';
+import { novaHra, aktualizuj, vyber, rozhodniKus, TRIDY, kup, odejdiOdKupce, prehod, PORADI_ZBOZI, hrozbaNavic, dejLektvary, vypijLektvar, spojZbran, EVOLUCE, SVATYNE, KOUZLA, sesliKouzlo } from './hra.js';
 import { kresli, kresliMenu } from './kresleni.js';
 import { dusZaHru, DUSE_ZA } from './duse.js';
 import {
@@ -55,6 +55,8 @@ let odemcenaVHre = null;
 let ukazanyCas = '';
 let horniOkraj;
 let ukazaneLektvary = '';
+let ukazaneKouzla = '';
+const KLAVESA_KOUZEL = Object.fromEntries(Object.entries(KOUZLA).map(([id, def]) => [def.klavesa, id]));
 
 function zmenVelikost() {
   platno.width = innerWidth;
@@ -69,6 +71,7 @@ function start() {
   hra = novaHra(vytvorRng(seminko), zvolenaTrida(), nactiDuse().vylepseni, zvolenaMapa(), petDoHry(nactiPety()));
   dejLektvary(hra, nactiLektvary());
   ukazaneLektvary = '';
+  ukazaneKouzla = '';
   const dalsi = dalsiMapa(hra.mapa);
   mapaKOdemceni = dalsi && !odemceneMapy().includes(dalsi) ? dalsi : null;
   odemcenaVHre = null;
@@ -549,16 +552,68 @@ function pijLektvar(id) {
 
 function nakresliLektvary() {
   if (!hra?.lektvary) return;
-  const bezi = hra.silaLektvaru > hra.cas ? Math.ceil(hra.silaLektvaru - hra.cas) : 0;
-  const klic = PORADI_LEKTVARU.map((id) => hra.lektvary[id]).join(',') + ':' + bezi;
+  const zbyva = (doKdy) => (doKdy > hra.cas ? Math.ceil(doKdy - hra.cas) : 0);
+  const beziSila = zbyva(hra.silaLektvaru);
+  const beziRychlost = zbyva(hra.rychlostLektvaru);
+  const beziRegenerace = zbyva(hra.regeneraceLektvaru);
+  const klic = `${PORADI_LEKTVARU.map((id) => hra.lektvary[id]).join(',')}:${beziSila}:${beziRychlost}:${beziRegenerace}`;
   if (klic === ukazaneLektvary) return;
   ukazaneLektvary = klic;
+  const bezi = { sila: beziSila, rychlost: beziRychlost, regenerace: beziRegenerace };
   for (const id of PORADI_LEKTVARU) {
     const b = document.querySelector(`#lektvary [data-lektvar="${id}"]`);
     b.querySelector('b').textContent = String(hra.lektvary[id]);
     b.classList.toggle('prazdny', !(hra.lektvary[id] > 0));
-    b.classList.toggle('bezi', id === 'sila' && bezi > 0);
+    b.classList.toggle('bezi', (bezi[id] ?? 0) > 0);
   }
+}
+
+function postavKouzla() {
+  const pasek = el('kouzla');
+  pasek.replaceChildren();
+  for (const id of Object.keys(KOUZLA)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'kouzlo';
+    b.dataset.kouzlo = id;
+    const text = document.createElement('span');
+    const klavesa = document.createElement('small');
+    klavesa.className = 'kouzlo-klavesa';
+    klavesa.textContent = KOUZLA[id].klavesa.toUpperCase();
+    const zbyva = document.createElement('b');
+    text.append(klavesa, zbyva);
+    b.append(obrazekSpritu(id, 3), text);
+    pasek.append(b);
+  }
+  popisKouzel();
+}
+
+function popisKouzel() {
+  for (const id of Object.keys(KOUZLA)) {
+    const b = document.querySelector(`#kouzla [data-kouzlo="${id}"]`);
+    if (!b) return;
+    b.title = t(`kouzla.${id}.popis`);
+    b.setAttribute('aria-label', `${KOUZLA[id].klavesa.toUpperCase()} ${t(`kouzla.${id}.nazev`)}`);
+  }
+}
+
+function sesli(id) {
+  if (!hra || vMenu || hra.konec || hra.pauza || hra.obchod || hra.volby || hra.porovnani) return;
+  if (!sesliKouzlo(hra, id, vstup())) zvukOdmitnuti();
+}
+
+function nakresliKouzla() {
+  if (!hra?.kouzlaCd) return;
+  const zbyva = Object.keys(KOUZLA).map((id) => (hra.kouzlaCd[id] > 0 ? Math.ceil(hra.kouzlaCd[id]) : 0));
+  const klic = zbyva.join(',');
+  if (klic === ukazaneKouzla) return;
+  ukazaneKouzla = klic;
+  Object.keys(KOUZLA).forEach((id, i) => {
+    const b = document.querySelector(`#kouzla [data-kouzlo="${id}"]`);
+    if (!b) return;
+    b.querySelector('b').textContent = zbyva[i] > 0 ? String(zbyva[i]) : '';
+    b.classList.toggle('chladne', zbyva[i] > 0);
+  });
 }
 
 function hud() {
@@ -576,6 +631,7 @@ function hud() {
   }
   ukazaneZlato = hra.zlataky;
   nakresliLektvary();
+  nakresliKouzla();
   nakresliSpojeni();
   el('hud-klice').hidden = !(hra.klice > 0);
   el('klice').textContent = hra.klice;
@@ -792,6 +848,11 @@ addEventListener('keydown', (e) => {
     if (!e.repeat) pijLektvar(KLAVESA_LEKTVARU[k]);
     return;
   }
+  if (KLAVESA_KOUZEL[k]) {
+    e.preventDefault();
+    if (!e.repeat) sesli(KLAVESA_KOUZEL[k]);
+    return;
+  }
   if (k === 'f') {
     if (!e.repeat) spojeni();
     return;
@@ -853,6 +914,7 @@ el('zlato-ikona').replaceWith(obrazekSpritu('zlatak', 2));
 el('klic-ikona').replaceWith(obrazekSpritu('klic', 2));
 // Statické texty stránky (data-t v index.html) ve zvoleném jazyce, nápovědy pro ovladač se značkami tlačítek.
 postavLektvary();
+postavKouzla();
 el('spojeni').addEventListener('click', (e) => {
   e.stopPropagation();
   spojeni();
@@ -863,6 +925,12 @@ el('lektvary').addEventListener('click', (e) => {
   e.stopPropagation();
   pijLektvar(b.dataset.lektvar);
 });
+el('kouzla').addEventListener('click', (e) => {
+  const b = e.target instanceof Element ? e.target.closest('[data-kouzlo]') : null;
+  if (!b) return;
+  e.stopPropagation();
+  sesli(b.dataset.kouzlo);
+});
 prelozStranku();
 vyplnNapovedy();
 ukazPanelVybavy(true);
@@ -870,6 +938,7 @@ priZmeneJazyka(() => {
   vyplnNapovedy();
   ukazPanelVybavy(true);
   popisLektvaru();
+  popisKouzel();
 });
 // Režim pro barvoslepé (Nastavení → Barvy): stránka dostane data-barvy, CSS podle něj přidá značky a palety.
 const ukazBarvy = (rezim) => {

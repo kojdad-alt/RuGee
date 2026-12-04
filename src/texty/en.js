@@ -32,6 +32,13 @@ export default {
     leceni: { nazev: 'Healing', popis: 'Restores 40% of your health.' },
     sila: { nazev: 'Strength', popis: '+40% damage for 12 s.' },
     stit: { nazev: 'Shield', popis: 'The next hit from an enemy stops.' },
+    rychlost: { nazev: 'Speed', popis: '+35% movement speed for 10 s.' },
+    regenerace: { nazev: 'Regeneration', popis: 'For 8 s, restores 3% of your health each second.' },
+  },
+  kouzla: {
+    ohen: { nazev: 'Fireball', popis: 'Z: a bolt at the nearest enemy.' },
+    nova: { nazev: 'Frost Nova', popis: 'X: a wave around you that hurts and slows.' },
+    blik: { nazev: 'Blink', popis: 'C: a short dash in your move direction.' },
   },
 
   menu: {
@@ -132,7 +139,8 @@ export default {
         prehodit: 'reroll cards for gold (or free from the merchant)',
         kupec: 'buy goods at the merchant (Esc or Q to leave)',
         pauza: 'pause (on mobile, the button at top left)',
-        lektvary: 'drink a potion (healing, strength, shield)',
+        lektvary: 'drink a potion (healing, strength, shield, speed, regeneration)',
+        kouzla: 'spells: fireball, frost nova and blink',
         svatyne: 'unite a weapon with its passive at a shrine (or the button when you stand by it)',
         panel: 'collapse or expand the gear panel at bottom left (on mobile, the button in its corner)',
         zvuk: 'mute or unmute sound (volume is in Settings)',
@@ -369,6 +377,7 @@ export default {
     napovedaOvladac: 'The game is paused. {start}, {b} or Resume gets it going again.',
     prehled: {
       zbrane: 'Weapons',
+      kouzla: 'Spells',
       dps: 'DPS',
       okno: '{s}s',
       prumer: 'Average',
@@ -512,6 +521,10 @@ export default {
     stopa: { nazev: 'Funeral Fire', popis: 'The flames burn 40% hotter.' },
     prak: { nazev: 'Lucky Sling', popis: 'Stones from the sling hit 40% harder.' },
     granat: { nazev: 'Barrel Volley', popis: 'The barrels hit 40% harder.' },
+    hul: { nazev: 'Star Staff', popis: 'Staff bolts hit 40% harder.' },
+    runa: { nazev: 'Great Rune', popis: 'Runes burn 40% hotter.' },
+    meteor: { nazev: 'Falling Star', popis: 'The meteor hits 40% harder.' },
+    lahvice: { nazev: 'Caustic Mix', popis: 'Flasks bite 40% harder.' },
   },
   zbrane: {
     jiskra: {
@@ -655,6 +668,50 @@ export default {
       ],
       dal: { texty: { pocet: '+1 barrel', velikost: 'Bigger burst', nabiti: 'More frequent throws' } },
     },
+    hul: {
+      nazev: 'Arcane Staff',
+      popis: [
+        'The staff fires violet bolts at the nearest enemy.',
+        '+1 bolt',
+        'Faster shooting',
+        '+1 bolt',
+        'Heavier shot',
+      ],
+      dal: { texty: { pocet: '+1 bolt', nabiti: 'Faster shooting' } },
+    },
+    runa: {
+      nazev: 'Rune Circle',
+      popis: [
+        'Places a rune under an enemy. It burns anyone who stands in it.',
+        '+1 rune',
+        'Wider circle, it burns longer',
+        '+1 rune',
+        'Hotter rune',
+      ],
+      dal: { texty: { pocet: '+1 rune', velikost: 'Wider circle', nabiti: 'Runes more often' } },
+    },
+    meteor: {
+      nazev: 'Meteor',
+      popis: [
+        'A meteor falls, bursts and leaves a hot crater.',
+        '+1 meteor',
+        'Bigger impact, the crater burns longer',
+        '+1 meteor',
+        'Heavier stone',
+      ],
+      dal: { texty: { pocet: '+1 meteor', velikost: 'Bigger impact', nabiti: 'Falls more often' } },
+    },
+    lahvice: {
+      nazev: 'Alchemist Flask',
+      popis: [
+        'You throw a flask. After it lands, the puddle bites anyone standing in it.',
+        '+1 flask',
+        'Wider puddle, it bites longer',
+        '+1 flask',
+        'Sharper mix',
+      ],
+      dal: { texty: { pocet: '+1 flask', velikost: 'Wider puddle', nabiti: 'More frequent throws' } },
+    },
   },
   pasivy: {
     srdce: { nazev: 'Heart', popis: '+20 max HP and heals 20', popisDal: '+10 max HP and heals 10' },
@@ -699,6 +756,10 @@ export default {
     havir: { nazev: 'Miner', vyhoda: '+30% HP', popis: 'Knows every tunnel. Takes a hit like solid rock.' },
     svetlonos: { nazev: 'Lightbearer', vyhoda: '+50% pickup range', popis: 'Carries light into the dark. Crystals fly to him on their own.' },
     pekar: { nazev: 'Baker', vyhoda: '+20% damage', popis: 'From the mill. Slings stones, and every hit hurts more.' },
+    carodej: { nazev: 'Mage', vyhoda: '+20% experience', popis: 'From the tower over the meadow. The staff fires on its own and crystals teach faster.' },
+    alchymista: { nazev: 'Alchemist', vyhoda: '+20% luck for loot', popis: 'Mixes brews. Flasks bite, and enemies drop more.' },
+    hvezdar: { nazev: 'Stargazer', vyhoda: '+35% pickup range', popis: 'Reads the sky. Meteors fall where pointed, and crystals fly farther.' },
+    runar: { nazev: 'Runekeeper', vyhoda: '+20% health', popis: 'Carves runes into stone. Circles burn, and the keeper takes more hits.' },
     bourlivak: { nazev: 'Stormcaller', vyhoda: '-20% weapon cooldown', popis: 'Calls the storm up from the deep. Strikes before anyone else.' },
   },
   schopnosti: {
@@ -807,7 +868,7 @@ export default {
     druhyPohled: { nazev: 'Second Look', popis: '{n} more free card {n|reroll|rerolls}' },
     vzacnost: { nazev: 'Rarity', popis: '+{n}% chance of a better card rarity' },
     dozvuk: { nazev: 'Reverb', popis: '+{n}% chance a weapon fires once more' },
-    arzenal: { nazev: 'Arsenal', popis: 'You also start with the next hero\'s weapon: Hunter with pickaxes, Miner with the lantern, Lightbearer with the bolt, Stormcaller with the spark' },
+    arzenal: { nazev: 'Arsenal', popis: 'You also start with the next hero\'s weapon: Hunter with pickaxes, Miner with the lantern, Lightbearer with the sling, Baker with the staff, Mage with flasks, Alchemist with the meteor, Stargazer with the rune, Runekeeper with the bolt and Stormcaller with the spark' },
     magnet: { nazev: 'Magnet', popis: '+{n}% crystal pickup range' },
     stesti: { nazev: 'Luck', popis: '+{n}% chance of a better rarity for cards and gear, more hearts and magnets' },
     mesec: { nazev: 'Purse', popis: 'Start every run with {n} {n|coin|coins}' },

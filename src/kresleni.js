@@ -42,6 +42,11 @@ const BARVY_CASTIC = {
   pavoucek: ['#3b2a4a', '#6b4c8a', '#ff5a5a'],
   kamen: ['#8d9098', '#53565e', '#c9ccd2'],
   granat: ['#ffb347', '#e5484d', '#2e2d3a'],
+  hul: ['#d6a9f2', '#9b59c9', '#fff3b0'],
+  runa: ['#4fd6c9', '#f2c94c', '#151318'],
+  meteor: ['#ffb347', '#b8443c', '#fff3b0'],
+  lahvice: ['#9be08a', '#5fae4e', '#8d9098'],
+  kouzlo: ['#7f9cf0', '#dfe8ff', '#f2c94c'],
   kokon: ['#e4f6f3', '#c9ccd2', '#9fc8c6'],
   // obláček, ze kterého vyleze nepřítel kruhu obklíčení
   stin: ['#1b1622', '#3b2a4a', '#5c5b70'],
@@ -1294,6 +1299,84 @@ function granatyNaZemi(ctx, hra, naObrazovce, sirka, vyska) {
   }
 }
 
+// Hůl, runy, meteor, lahvičky a ruční kouzla.
+function rpgNaZemi(ctx, hra, naObrazovce, sirka, vyska) {
+  const mimo = (q, r) => q.x < -r - 40 || q.y < -r - 40 || q.x > sirka + r + 40 || q.y > vyska + r + 40;
+  for (const st of hra.hule ?? []) {
+    const p = naObrazovce(st);
+    if (mimo(p, 12)) continue;
+    const v = Math.max(6, Math.round((st.velikost ?? 5) * 1.6));
+    ctx.fillStyle = '#2e1248';
+    ctx.fillRect(Math.round(p.x - v / 2) - 1, Math.round(p.y - v / 2) - 1, v + 2, v + 2);
+    ctx.fillStyle = '#d6a9f2';
+    ctx.fillRect(Math.round(p.x - v / 2), Math.round(p.y - v / 2), v, v);
+  }
+  for (const st of hra.ohne ?? []) {
+    const p = naObrazovce(st);
+    if (mimo(p, 16)) continue;
+    ctx.fillStyle = '#7a2b2e';
+    ctx.fillRect(Math.round(p.x - 6), Math.round(p.y - 6), 12, 12);
+    ctx.fillStyle = '#ffb347';
+    ctx.fillRect(Math.round(p.x - 4), Math.round(p.y - 4), 8, 8);
+  }
+  for (const p of hra.runy ?? []) {
+    const q = naObrazovce(p);
+    if (mimo(q, p.polomer)) continue;
+    const zbyva = Math.max(0, Math.min(1, p.zivot / (p.trvani || 1)));
+    ctx.save();
+    ctx.globalAlpha = 0.35 + 0.5 * zbyva;
+    ctx.fillStyle = '#4fd6c9';
+    kruhNaZemi(ctx, q.x, q.y, p.polomer);
+    ctx.fillStyle = '#f2c94c';
+    kruhNaZemi(ctx, q.x, q.y, Math.max(MERITKO, p.polomer * 0.45));
+    ctx.restore();
+  }
+  const dopad = (seznam, barva, jadro) => {
+    for (const g of seznam ?? []) {
+      const q = naObrazovce(g);
+      if (mimo(q, g.polomer + 20)) continue;
+      if (!g.horici) {
+        const t = Math.min(1, g.let / g.fuse);
+        ctx.save();
+        ctx.globalAlpha = 0.15 + 0.35 * t;
+        ctx.fillStyle = barva;
+        kruhNaZemi(ctx, q.x, q.y, g.polomer * (0.3 + 0.7 * t));
+        ctx.restore();
+        const vyska = Math.sin(Math.PI * t) * 28;
+        ctx.fillStyle = jadro;
+        ctx.fillRect(Math.round(q.x - 4), Math.round(q.y - 4 - vyska), 8, 8);
+        continue;
+      }
+      const zbyva = Math.max(0, Math.min(1, g.zivot / (g.trvani || 1)));
+      ctx.save();
+      ctx.globalAlpha = 0.3 + 0.45 * zbyva;
+      ctx.fillStyle = barva;
+      kruhNaZemi(ctx, q.x, q.y, g.polomer * 0.7, true);
+      ctx.restore();
+    }
+  };
+  dopad(hra.meteory, '#ffb347', '#fff3b0');
+  dopad(hra.kaluze, '#9be08a', '#5fae4e');
+  for (const vb of [...(hra.vybuchyMeteoru ?? []), ...(hra.vybuchyLahvi ?? [])]) {
+    const p = naObrazovce(vb);
+    const t = 1 - vb.zivot / (vb.max || 0.3);
+    ctx.save();
+    ctx.globalAlpha = 1 - t * 0.85;
+    ctx.fillStyle = '#fff3b0';
+    kruhNaZemi(ctx, p.x, p.y, vb.polomer * (0.4 + 0.6 * t));
+    ctx.restore();
+  }
+  for (const v of hra.novyMrazu ?? []) {
+    const p = naObrazovce(v);
+    const t = 1 - v.zivot / (v.max || 0.35);
+    ctx.save();
+    ctx.globalAlpha = 1 - t;
+    ctx.fillStyle = '#b8fff5';
+    kruhNaZemi(ctx, p.x, p.y, v.polomer * (0.35 + 0.65 * t));
+    ctx.restore();
+  }
+}
+
 // Kořeny: kořen v zemi táhne za sebou prasklou zem (tmavé pixely po své cestě) a na špičce hrbolek hlíny, ze
 // kterého odskakují hroudy. Vyražený kořen: rozrytá zem v poloměru a z ní trčí kořeny (rostou ze země, špičky
 // první, kývou se a na konci zase zalezou), prasklina za ním zmizí.
@@ -2390,6 +2473,7 @@ export function kresli(ctx, hra, { cislaPoskozeni = true, horni = HORNI_BARY, sv
   }
   seminkaNaZemi(ctx, hra, naObrazovce, sirka, vyska);
   granatyNaZemi(ctx, hra, naObrazovce, sirka, vyska);
+  rpgNaZemi(ctx, hra, naObrazovce, sirka, vyska);
   plamenyStopy(ctx, hra, naObrazovce, sirka, vyska);
   koreny(ctx, hra, naObrazovce, sirka, vyska);
   utokyNaZemi(ctx, hra, naObrazovce);

@@ -342,6 +342,51 @@ const EFEKTY = {
       hlas(e, t + 0.04, { f: 120, f2: 48, delka: 0.18, h: 0.028, vlna: 'sine' });
     },
   },
+  hul: {
+    mezera: 0.07,
+    hraj(t, e) {
+      hlas(e, t, { f: 880 * kolisani(0.04), f2: 1320, delka: 0.08, h: 0.012, vlna: 'triangle' });
+    },
+  },
+  runa: {
+    mezera: 0.12,
+    hraj(t, e) {
+      hlas(e, t, { f: 523, f2: 784, delka: 0.14, h: 0.012, vlna: 'sine' });
+      hlas(e, t + 0.04, { f: 1046, delka: 0.1, h: 0.006, vlna: 'sine' });
+    },
+  },
+  meteor: {
+    mezera: 0.14,
+    hraj(t, e) {
+      hlas(e, t, { f: 420, f2: 90, delka: 0.16, h: 0.02, vlna: 'sine' });
+      sumik(e, t + 0.05, { delka: 0.2, h: 0.028, fl: { typ: 'lowpass', f: 700, f2: 140 } });
+    },
+  },
+  lahvice: {
+    mezera: 0.1,
+    hraj(t, e) {
+      hlas(e, t, { f: 1400, f2: 500, delka: 0.05, h: 0.01, vlna: 'triangle' });
+      sumik(e, t + 0.03, { delka: 0.12, h: 0.016, fl: { typ: 'bandpass', f: 900, q: 1.2 } });
+    },
+  },
+  ohen: {
+    mezera: 0.08,
+    hraj(t, e) {
+      hlas(e, t, { f: 320, f2: 140, delka: 0.1, h: 0.016, vlna: 'sawtooth', fl: { f: 900 } });
+    },
+  },
+  nova: {
+    mezera: 0.2,
+    hraj(t, e) {
+      hlas(e, t, { f: 1568, f2: 988, delka: 0.16, h: 0.012, vlna: 'triangle' });
+    },
+  },
+  blik: {
+    mezera: 0.12,
+    hraj(t, e) {
+      hlas(e, t, { f: 660, f2: 1320, delka: 0.07, h: 0.01, vlna: 'sine' });
+    },
+  },
 
   // Zásahy, smrt nepřátel a bedny.
   zasah: {

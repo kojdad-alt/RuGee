@@ -37,6 +37,13 @@ export default {
     leceni: { nazev: 'Léčivý', popis: 'Vrátí 40 % životů.' },
     sila: { nazev: 'Síla', popis: '+40 % poškození na 12 s.' },
     stit: { nazev: 'Štít', popis: 'Další rána od nepřítele se zastaví.' },
+    rychlost: { nazev: 'Rychlost', popis: '+35 % rychlost pohybu na 10 s.' },
+    regenerace: { nazev: 'Regenerace', popis: '8 s vrací 3 % životů za sekundu.' },
+  },
+  kouzla: {
+    ohen: { nazev: 'Ohnivá koule', popis: 'Z: koule do nejbližšího nepřítele.' },
+    nova: { nazev: 'Mrazivá nova', popis: 'X: vlna kolem tebe zraní a zpomalí.' },
+    blik: { nazev: 'Blik', popis: 'C: krátký skok ve směru pohybu.' },
   },
 
   // Hlavní menu a jeho záložky.
@@ -139,7 +146,8 @@ export default {
         prehodit: 'přehodit karty za zlaťáky (nebo zdarma od kupce)',
         kupec: 'u kupce koupit zboží (Esc nebo Q odejít)',
         pauza: 'pauza (na mobilu tlačítko vlevo nahoře)',
-        lektvary: 'vypít lektvar (léčení, síla, štít)',
+        lektvary: 'vypít lektvar (léčení, síla, štít, rychlost, regenerace)',
+        kouzla: 'kouzla: ohnivá koule, mrazivá nova a blik',
         svatyne: 'u svatyně spojit zbraň s pasivou (nebo tlačítko, když u ní stojíš)',
         panel: 'sbalit nebo rozbalit přehled výbavy vlevo dole (na mobilu tlačítko v jeho rohu)',
         zvuk: 'ztlumit nebo zapnout zvuk (hlasitost je v Nastavení)',
@@ -385,6 +393,7 @@ export default {
     // Přehled buildu v pauze (prehled.js): zbraně podle DPS, pasivy s hodnotami a výbava bossů.
     prehled: {
       zbrane: 'Zbraně',
+      kouzla: 'Kouzla',
       dps: 'DPS',
       okno: '{s} s',
       prumer: 'Průměr',
@@ -533,6 +542,10 @@ export default {
     stopa: { nazev: 'Pohřební oheň', popis: 'Plameny pálí o 40 % víc.' },
     prak: { nazev: 'Šťastný prak', popis: 'Kameny z praku bolí o 40 % víc.' },
     granat: { nazev: 'Sudová salva', popis: 'Sudy bouchají o 40 % víc.' },
+    hul: { nazev: 'Hvězdná hůl', popis: 'Střely z hole bolí o 40 % víc.' },
+    runa: { nazev: 'Velká runa', popis: 'Runy pálí o 40 % víc.' },
+    meteor: { nazev: 'Padající hvězda', popis: 'Meteor bolí o 40 % víc.' },
+    lahvice: { nazev: 'Žíravá směs', popis: 'Lahvičky leptají o 40 % víc.' },
   },
   // Zbraně: popis = řádek karty za úrovně 1–5, dal.texty = co přidá každá třetí úroveň nad pátou.
   zbrane: {
@@ -725,6 +738,50 @@ export default {
         texty: { pocet: '+1 sud', velikost: 'Větší výbuch', nabiti: 'Častější hody' },
       },
     },
+    hul: {
+      nazev: 'Hůl tajemství',
+      popis: [
+        'Z hole letí fialové střely na nejbližšího nepřítele.',
+        '+1 střela',
+        'Rychlejší střelba',
+        '+1 střela',
+        'Těžší výstřel',
+      ],
+      dal: { texty: { pocet: '+1 střela', nabiti: 'Rychlejší střelba' } },
+    },
+    runa: {
+      nazev: 'Runový kruh',
+      popis: [
+        'Pod nepřítele položí runu, která chvíli pálí každého uvnitř.',
+        '+1 runa',
+        'Větší kruh, hoří déle',
+        '+1 runa',
+        'Žhavější runa',
+      ],
+      dal: { texty: { pocet: '+1 runa', velikost: 'Větší kruh', nabiti: 'Častější runy' } },
+    },
+    meteor: {
+      nazev: 'Meteor',
+      popis: [
+        'Z nebe spadne meteor, bouchne a nechá žhavý kráter.',
+        '+1 meteor',
+        'Větší dopad, kráter hoří déle',
+        '+1 meteor',
+        'Těžší kámen',
+      ],
+      dal: { texty: { pocet: '+1 meteor', velikost: 'Větší dopad', nabiti: 'Častější pády' } },
+    },
+    lahvice: {
+      nazev: 'Alchymistická lahvička',
+      popis: [
+        'Házíš lahvičku. Po dopadu leptá louže každého, kdo v ní stojí.',
+        '+1 lahvička',
+        'Větší louže, leptá déle',
+        '+1 lahvička',
+        'Ostřejší směs',
+      ],
+      dal: { texty: { pocet: '+1 lahvička', velikost: 'Větší louže', nabiti: 'Častější hody' } },
+    },
   },
   // Pasivy: popis = řádek za úrovně 1–5, popisDal = za každou další, popisPrvni = jen 1. úroveň ({s} = sekundy).
   pasivy: {
@@ -829,6 +886,26 @@ export default {
       nazev: 'Pekař',
       vyhoda: '+20 % poškození',
       popis: 'Z mlýna. Hází kameny prakem a každá rána bolí víc.',
+    },
+    carodej: {
+      nazev: 'Čaroděj',
+      vyhoda: '+20 % zkušeností',
+      popis: 'Z věže nad loukou. Hůl střílí sama a krystaly učí rychleji.',
+    },
+    alchymista: {
+      nazev: 'Alchymista',
+      vyhoda: '+20 % štěstí na kořist',
+      popis: 'Míchá směsi. Lahvičky leptají a z nepřátel padá víc.',
+    },
+    hvezdar: {
+      nazev: 'Hvězdář',
+      vyhoda: '+35 % dosah sběru',
+      popis: 'Čte nebe. Meteory padají tam, kam ukáže, a krystaly letí dál.',
+    },
+    runar: {
+      nazev: 'Runář',
+      vyhoda: '+20 % životů',
+      popis: 'Vyřezává runy do kamene. Kruhy pálí a on vydrží víc ran.',
     },
     bourlivak: {
       nazev: 'Bouřlivák',
@@ -944,7 +1021,7 @@ export default {
     druhyPohled: { nazev: 'Druhý pohled', popis: '{n}× přehodit karty zdarma navíc' },
     vzacnost: { nazev: 'Vzácnost', popis: '+{n} % šance na lepší raritu karet' },
     dozvuk: { nazev: 'Dozvuk', popis: '+{n} % šance, že zbraň vystřelí ještě jednou' },
-    arzenal: { nazev: 'Arzenál', popis: 'Začneš i se zbraní další postavy: Lovec s krumpáči, Havíř s lucernou, Světlonoš s bleskem, Bouřlivák s jiskrou' },
+    arzenal: { nazev: 'Arzenál', popis: 'Začneš i se zbraní další postavy: Lovec s krumpáči, Havíř s lucernou, Světlonoš s prakem, Pekař s holí, Čaroděj s lahvičkami, Alchymista s meteorem, Hvězdář s runou, Runář s bleskem a Bouřlivák s jiskrou' },
     magnet: { nazev: 'Magnet', popis: '+{n} % dosah sběru krystalů' },
     stesti: { nazev: 'Štěstí', popis: '+{n} % šance na lepší raritu karet a výbavy, víc srdcí a magnetů' },
     mesec: { nazev: 'Měšec', popis: 'Na začátku hry máš {n} {n|zlaťák|zlaťáky|zlaťáků}' },

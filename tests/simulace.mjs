@@ -978,7 +978,8 @@ if (!(sB.jiskra.nabiti < sO.jiskra.nabiti && sB.blesk.nabiti < sO.blesk.nabiti
   && sB.svetlusky.nabiti < sO.svetlusky.nabiti && sB.mraz.nabiti < sO.mraz.nabiti
   && sB.zvon.nabiti < sO.zvon.nabiti && sB.cep.rozmach > sO.cep.rozmach && sB.seminka.nabiti < sO.seminka.nabiti
   && sB.korene.nabiti < sO.korene.nabiti && sB.stopa.tik < sO.stopa.tik && sB.prak.nabiti < sO.prak.nabiti
-  && sB.granat.nabiti < sO.granat.nabiti)) {
+  && sB.granat.nabiti < sO.granat.nabiti && sB.hul.nabiti < sO.hul.nabiti && sB.runa.nabiti < sO.runa.nabiti
+  && sB.meteor.nabiti < sO.meteor.nabiti && sB.lahvice.nabiti < sO.lahvice.nabiti)) {
   chybyTrid.push('kratší nabíjení Bouřliváka nezrychlilo všechny zbraně');
 }
 
@@ -1367,7 +1368,7 @@ const dosahLucerny1 = staty(novaHra(vytvorRng(seminko), 'svetlonos')).lucerna.do
 const kdeBedna = {
   jiskra: [150, 0], lucerna: [dosahLucerny1 - 10, 0], krumpace: [64, 0], blesk: [200, 0], trny: [150, 0], zrcadlo: [34, 0],
   svetlusky: [150, 0], mraz: [150, 0], zvon: [80, 0], cep: [52, 0], seminka: [40, 0], korene: [150, 0], stopa: [16, 0],
-  prak: [150, 0], granat: [150, 0],
+  prak: [150, 0], granat: [150, 0], hul: [150, 0], runa: [150, 0], meteor: [150, 0], lahvice: [150, 0],
 };
 const rozbiteZbrani = {};
 for (const id of Object.keys(ZBRANE)) {
@@ -2612,7 +2613,7 @@ const pasivyZbrani = { zbrane: {} };
     Object.assign(h.hrdina, VSE);
     const st = staty(h)[id];
     const z5 = zaklad5(id);
-    const nejvic = { odhozen: 0, otres: 0, dosvit: 0, drzen: 0, omracen: 0, mraz: 0, hori: 0, blesku: 0, strel: 0, kamen: 0, trs: 0, zona: 0, seminko: 0, plamen: 0, granat: 0, bocnich: 0 };
+    const nejvic = { odhozen: 0, otres: 0, dosvit: 0, drzen: 0, omracen: 0, mraz: 0, hori: 0, blesku: 0, strel: 0, kamen: 0, trs: 0, zona: 0, seminko: 0, plamen: 0, granat: 0, hul: 0, runa: 0, meteor: 0, lahvice: 0, bocnich: 0 };
     for (let t = 0; t < 15; t += DT) {
       h.hrdina.nezranitelny = 1;
       aktualizuj(h, DT, rozhodni(h, t), SIRKA, VYSKA);
@@ -2621,7 +2622,7 @@ const pasivyZbrani = { zbrane: {} };
       if (h.obchod) odejdiOdKupce(h);
       for (const n of h.nepratele) for (const co of ['odhozen', 'otres', 'dosvit', 'drzen', 'omracen', 'mraz', 'hori']) nejvic[co] = Math.max(nejvic[co], n[co] || 0);
       nejvic.blesku = Math.max(nejvic.blesku, h.blesky.length);
-      for (const [co, pole, f] of [['strel', 'strely', 'zivot'], ['kamen', 'oblazky', 'zivot'], ['trs', 'trny', 'trvani'], ['zona', 'ledoveZony', 'trvani'], ['seminko', 'seminka', 'trvani'], ['plamen', 'plameny', 'trvani'], ['granat', 'granaty', 'trvani']]) {
+      for (const [co, pole, f] of [['strel', 'strely', 'zivot'], ['kamen', 'oblazky', 'zivot'], ['trs', 'trny', 'trvani'], ['zona', 'ledoveZony', 'trvani'], ['seminko', 'seminka', 'trvani'], ['plamen', 'plameny', 'trvani'], ['granat', 'granaty', 'trvani'], ['hul', 'hule', 'zivot'], ['runa', 'runy', 'trvani'], ['meteor', 'meteory', 'trvani'], ['lahvice', 'kaluze', 'trvani']]) {
         for (const o of h[pole]) nejvic[co] = Math.max(nejvic[co], o[f]);
       }
       for (const pl of h.plameny) nejvic.bocnich = Math.max(nejvic.bocnich, pl.bocni?.length ?? 0);
@@ -2638,6 +2639,7 @@ const pasivyZbrani = { zbrane: {} };
       cep: nejvic.odhozen > TRVANI_ODHOZENI * 1.5, seminka: nejvic.seminko > z5.trvani * 1.5, korene: nejvic.drzen > z5.trvani * 1.5,
       stopa: nejvic.plamen > z5.trvani * 1.5 && nejvic.hori > z5.hori * 1.5, prak: nejvic.kamen > ZIVOT_KAMENE,
       granat: nejvic.granat > z5.trvani * 1.5,
+      hul: nejvic.hul > z5.zivot, runa: nejvic.runa > z5.trvani * 1.5, meteor: nejvic.meteor > z5.trvani * 1.5, lahvice: nejvic.lahvice > z5.trvani * 1.5,
     }[id];
     // Co má Příval u které zbraně přidat i ve hře (u ostatních stačí čísla: kusy čtou přímo ze staty).
     const vic = { blesk: nejvic.blesku >= 2, lucerna: h.zasahuUhliky > 0, stopa: nejvic.bocnich === VSE.prival }[id] ?? st[ZBRANE[id].pasivy.prival] === z5[ZBRANE[id].pasivy.prival] + VSE.prival;
@@ -5795,7 +5797,7 @@ const nesmysly = prectiKod(vyrobKod(doBase64Url(JSON.stringify({
 const cekamNesmysly = {
   jmeno: vychoziJmeno(), trida: VYCHOZI_TRIDA, mapa: VYCHOZI_MAPA, mapy: [VYCHOZI_MAPA], duse: { duse: 0, vylepseni: { sila: VYLEPSENI.sila.max } },
   sbirka: { strazce_telo: 'legendarni', matka_hlava: 'epicka' }, pety: { vejce: 0, aktivni: null, sbirka: {}, otevreno: 0, odEpicke: 0 },
-  lektvary: { leceni: 0, sila: 0, stit: 0 },
+  lektvary: { leceni: 0, sila: 0, stit: 0, rychlost: 0, regenerace: 0 },
   rekordy: { louka: { cas: 0, hrozba: 3, mapa: 'louka' } },
 };
 if (JSON.stringify(nesmysly.data) !== JSON.stringify(cekamNesmysly)) chybyProfilu.push(`kód s nesmysly dal ${JSON.stringify(nesmysly)}`);
@@ -6309,7 +6311,7 @@ for (const [, atribut, hodnotaAtributu, klic] of strankaHtml.matchAll(/\s([a-z-]
 if (prvniText.length < 15) chybyPrekladu.push(`index.html má jen ${prvniText.length} prvků s data-t`);
 // český text mimo slovník: řetězce v kódu (bez komentářů) s českými písmeny
 // (s českými písmeny, nebo jako slovo či věta s velkým písmenem: „Na voze: “, „Hod“; klávesy Esc a Enter smí)
-const POVOLENE_CESKE = new Set(['soubor je moc velký', 'Esc', 'Enter', 'Escape', 'ě', 'š', 'č']);
+const POVOLENE_CESKE = new Set(['soubor je moc velký', 'Esc', 'Enter', 'Escape', 'ě', 'š', 'č', 'ř', 'ž']);
 const DIAKRITIKA_TEXT = /[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]|^[A-Z][a-z]{2,}$|^[A-Z][a-z]+[ :,.!?]/;
 for (const [soubor, zdroj] of Object.entries(zdrojeSrc)) {
   if (soubor === 'pismo.js' || soubor === 'sprity.js') continue; // písmena písma (Á, Č…), řádky spritů

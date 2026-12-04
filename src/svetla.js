@@ -30,6 +30,11 @@ const B = {
   svetluska: [0.75, 0.95, 0.45],
   blesk: [0.56, 0.83, 1],
   jiskra: [1, 0.82, 0.48],
+  hul: [0.84, 0.66, 0.95],
+  runa: [0.31, 0.84, 0.79],
+  meteor: [1, 0.7, 0.28],
+  lahvice: [0.61, 0.88, 0.54],
+  ohen: [1, 0.45, 0.16],
   vybuch: [1, 0.86, 0.62],
   oziveni: [0.5, 0.61, 0.94],
   seminko: [0.95, 0.79, 0.3],
@@ -226,6 +231,16 @@ export function sberSvetel(pole, hra, pohled) {
     const zhasina = Math.min(1, g.zivot / (g.trvani || 1));
     pridej(g.x - kx, g.y - ky, g.polomer * 0.9, B.plamen, 0.4 * zhasina, 0.3);
   }
+  const hule = hra.hule ?? PRAZDNE;
+  for (let i = 0; i < hule.length; i++) pridej(hule[i].x - kx, hule[i].y - ky, 18, B.hul, 0.7, 0.2);
+  const ohne = hra.ohne ?? PRAZDNE;
+  for (let i = 0; i < ohne.length; i++) pridej(ohne[i].x - kx, ohne[i].y - ky, 28, B.ohen, 0.9, 0.25);
+  const runy = hra.runy ?? PRAZDNE;
+  for (let i = 0; i < runy.length; i++) pridej(runy[i].x - kx, runy[i].y - ky, runy[i].polomer, B.runa, 0.45, 0.35);
+  const meteory = hra.meteory ?? PRAZDNE;
+  for (let i = 0; i < meteory.length; i++) pridej(meteory[i].x - kx, meteory[i].y - ky, meteory[i].horici ? meteory[i].polomer * 0.7 : 24, B.meteor, 0.7, 0.2);
+  const kaluze = hra.kaluze ?? PRAZDNE;
+  for (let i = 0; i < kaluze.length; i++) if (kaluze[i].horici) pridej(kaluze[i].x - kx, kaluze[i].y - ky, kaluze[i].polomer * 0.7, B.lahvice, 0.4, 0.3);
   const roztristeni = hra.roztristeni ?? PRAZDNE;
   for (let i = 0; i < roztristeni.length; i++) {
     const r = roztristeni[i];

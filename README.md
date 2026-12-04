@@ -10,13 +10,13 @@
 
 ## Co tě čeká
 
-- **15 zbraní**, od Jiskry a Lucerny po Cep na řetězu, Odrazný kámen a Sudový granát. Úrovně nemají strop. Na 5. úrovni se zbraň u svatyně spojí se svou pasivou a bolí o 40 % víc.
+- **19 zbraní**, od Jiskry a Lucerny po Sudový granát, Hůl, Runový kruh, Meteor a Alchymistickou lahvičku. Úrovně nemají strop. Na 5. úrovni se zbraň u svatyně spojí se svou pasivou a bolí o 40 % víc.
 - **12 map a každá má vlastní tvory**: na Louce včely a strašáci, v Jeskyni permoníci, na jezeře sněhuláci, na Sopce salamandři a čertíci, v Bažině vodníci, na Hřbitově ghúlové a hrobníci, v Sadu vosy a zahradník, ve Mlýně vrabci a mlynář, na Hradě stráž a lučištník, v Dole svíčkové můry a horníci, v Přístavu rackové a námořníci, v Poušti štíři a bandité.
 - **Bossové každé 3 minuty.** Dupou, hází kameny, dělají výpady a vyvolávají pomocníky. Po nich zůstane truhla s výbavou.
 - **Hrozba** roste každou minutu, od 5. minuty chodí elity a kdo stojí na místě, toho nepřátelé obklíčí.
-- **Strom vylepšení** se 72 uzly: za duše si koupíš trvalou sílu, klíčové uzly a lektvary ě š č do hry.
+- **Strom vylepšení** se 72 uzly: za duše si koupíš trvalou sílu, klíčové uzly a lektvary ě š č ř ž. Ve hře kouzla Z X C.
 - **Pety z vajec**: 16 mazlíčků od sovičky po dráčka, který plive oheň. Jeden jde s tebou do hry.
-- **5 postav** (Lovec, Havíř, Světlonoš, Pekař, Bouřlivák), **zlaťáky** na kupce a zamčené truhly.
+- **9 postav** (Lovec, Havíř, Světlonoš, Pekař, Čaroděj, Alchymista, Hvězdář, Runář, Bouřlivák), **zlaťáky** na kupce a zamčené truhly.
 - **Zvuky a hudba** ze syntezátoru, **až 5 profilů** s přenosem kódem nebo souborem.
 - **Česky, anglicky, rusky i ukrajinsky** (English, Русский, Українська) a s **režimem pro barvoslepé**, obojí přepneš v Nastavení.
 

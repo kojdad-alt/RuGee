@@ -3115,7 +3115,7 @@ body[data-barvy] .barvy-vzory { display: flex; }
   gap: 8px;
   pointer-events: auto;
 }
-body.v-menu .lektvary, body.v-menu .spojeni { display: none; }
+body.v-menu .lektvary, body.v-menu .kouzla, body.v-menu .spojeni { display: none; }
 .spojeni {
   position: fixed;
   z-index: 8;
@@ -3152,6 +3152,33 @@ body.v-menu .lektvary, body.v-menu .spojeni { display: none; }
   border-color: var(--mosaz-lesk, #f0d080);
   box-shadow: inset 0 2px 0 var(--drevo-4), 0 0 0 2px var(--mosaz);
 }
+.kouzla {
+  position: fixed;
+  z-index: 8;
+  right: 120px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+.kouzlo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 58px;
+  padding: 6px;
+  color: var(--pergamen);
+  background: var(--drevo-3);
+  border: 2px solid var(--mosaz);
+  box-shadow: inset 0 2px 0 var(--drevo-4), 0 3px 0 var(--drevo-1);
+  cursor: pointer;
+}
+.kouzlo canvas { flex: none; }
+.kouzlo b { font-size: 14px; line-height: 1; min-width: 0.6em; }
+.kouzlo small { display: block; font-size: 11px; letter-spacing: 0.08em; color: var(--mosaz); }
+.kouzlo.chladne { opacity: 0.45; }
 .lekarna {
   display: flex;
   flex-wrap: wrap;
@@ -3179,6 +3206,15 @@ body.v-menu .lektvary, body.v-menu .spojeni { display: none; }
   }
   .lektvar { width: auto; padding: 6px; }
   .lektvar small { display: none; }
+  .kouzla {
+    top: auto;
+    bottom: 108px;
+    right: 8px;
+    transform: none;
+    flex-direction: row;
+  }
+  .kouzlo { width: auto; padding: 6px; }
+  .kouzlo small { display: none; }
 }
 
 /* Telefon: akce po dvou, Smazat přes celou šířku mezi správou a přenosem. */

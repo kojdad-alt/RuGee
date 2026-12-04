@@ -414,7 +414,8 @@ const OVLADANI = [
     [['@tah'], 'pohybMobil'],
   ]],
   ['veHre', [
-    [['ě', 'š', 'č'], 'lektvary'],
+    [['ě', 'š', 'č', 'ř', 'ž'], 'lektvary'],
+    [['Z', 'X', 'C'], 'kouzla'],
     [['F'], 'svatyne'],
     [['1', '2', '3'], 'vyber'],
     [['1', '2'], 'vybava'],

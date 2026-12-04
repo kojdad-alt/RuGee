@@ -134,6 +134,38 @@ export const ZBRANE = {
     },
     pasivy: { rozpeti: ['polomer', 'dosah'], vydrz: ['trvani'], prival: 'pocet' },
   },
+  // Mimo náhodnou nabídku, dokud je hrdina nemá (nové postavy s nimi začínají). Stejná váha navíc
+  // by přeházela karty semínka 1 a bot by přežil jinak.
+  hul: {
+    ikona: 'hul',
+    mimoNabidku: true,
+    dal: { poradi: ['pocet', 'nabiti'], poskozeni: ['poskozeni'], pocet: 'pocet', nabiti: ['nabiti'] },
+    pasivy: { rozpeti: ['velikost'], vydrz: ['zivot'], prival: 'pocet' },
+  },
+  runa: {
+    ikona: 'runa',
+    mimoNabidku: true,
+    dal: {
+      poradi: ['pocet', 'velikost', 'nabiti'], poskozeni: ['poskozeni'], pocet: 'pocet', velikost: ['polomer'], nabiti: ['nabiti'], maxPocet: 8,
+    },
+    pasivy: { rozpeti: ['polomer', 'dosah'], vydrz: ['trvani'], prival: 'pocet' },
+  },
+  meteor: {
+    ikona: 'meteor',
+    mimoNabidku: true,
+    dal: {
+      poradi: ['pocet', 'velikost', 'nabiti'], poskozeni: ['poskozeni'], pocet: 'pocet', velikost: ['polomer'], nabiti: ['nabiti'], maxPocet: 6,
+    },
+    pasivy: { rozpeti: ['polomer', 'dosah'], vydrz: ['trvani'], prival: 'pocet' },
+  },
+  lahvice: {
+    ikona: 'lahvice',
+    mimoNabidku: true,
+    dal: {
+      poradi: ['pocet', 'velikost', 'nabiti'], poskozeni: ['poskozeni'], pocet: 'pocet', velikost: ['polomer'], nabiti: ['nabiti'], maxPocet: 6,
+    },
+    pasivy: { rozpeti: ['polomer', 'dosah'], vydrz: ['trvani'], prival: 'pocet' },
+  },
 };
 pripojTexty(ZBRANE, 'zbrane');
 
@@ -158,6 +190,10 @@ export const EVOLUCE = {
   stopa: { pasiva: 'upiriZub' },
   prak: { pasiva: 'stesti' },
   granat: { pasiva: 'boty' },
+  hul: { pasiva: 'moudrost' },
+  runa: { pasiva: 'chamtivost' },
+  meteor: { pasiva: 'sila' },
+  lahvice: { pasiva: 'stesti' },
 };
 pripojTexty(EVOLUCE, 'evoluce');
 
@@ -335,6 +371,10 @@ export const TRIDY = {
   havir: { zbran: 'krumpace', nasobky: { maxHp: 1.3 } },
   svetlonos: { zbran: 'lucerna', nasobky: { magnet: 1.5 } },
   pekar: { zbran: 'prak', nasobky: { sila: 1.2 } },
+  carodej: { zbran: 'hul', nasobky: { zkusenosti: 1.2 } },
+  alchymista: { zbran: 'lahvice', nasobky: { stesti: 1.2 } },
+  hvezdar: { zbran: 'meteor', nasobky: { magnet: 1.35 } },
+  runar: { zbran: 'runa', nasobky: { maxHp: 1.2 } },
   bourlivak: { zbran: 'blesk', nasobky: { nabijeni: 0.8 } },
 };
 pripojTexty(TRIDY, 'tridy');
@@ -1437,6 +1477,18 @@ export function novaHra(rng, idTridy = VYCHOZI_TRIDA, vylepseni = {}, idMapy = V
     // Sudový granát: granaty = sudy v letu i hořící krátery, vybuchyGranatu = záblesky výbuchů.
     granaty: [],
     vybuchyGranatu: [],
+    // Zbraně nových postav (mimo nabídku, dokud je hrdina nemá) a ruční kouzla. Prázdné pole běh nemění.
+    hule: [],
+    runy: [],
+    meteory: [],
+    vybuchyMeteoru: [],
+    kaluze: [],
+    vybuchyLahvi: [],
+    ohne: [],
+    novyMrazu: [],
+    kouzlaCd: { ohen: 0, nova: 0, blik: 0 },
+    rychlostLektvaru: 0,
+    regeneraceLektvaru: 0,
     // Pasivy: losuPasiv = počítadlo losů kritických zásahů a ozvěn (losPasiv), ozvenyZasahu = zásahy, které
     // ještě jednou dopadnou, dozvuky = kroužky na místě ozvěny (jen na pohled), uhelUhliku = kde krouží uhlíky
     // lucerny. kritu, zasahuUhliky, ozvenVystrelu, ozvenZasahu a otreseno jsou počítadla pro simulaci.
@@ -1880,6 +1932,7 @@ export function prehledPoskozeni(hra) {
   for (const [id, z] of Object.entries(hra.zbrane)) {
     if (Object.hasOwn(ZBRANE, id) && z?.uroven > 0) pridej(id, 'zbran', ZBRANE[id].ikona, z.evoluce ? EVOLUCE[id].nazev : ZBRANE[id].nazev, z.uroven, hra.ziskano?.[id] ?? 0);
   }
+  if (rany.kouzlo) pridej('kouzlo', 'kouzlo', 'ohen', t('pauza.prehled.kouzla'), null);
   if (rany.pet && hra.pet) pridej('pet', 'pet', `pet_${hra.pet.druh}`, PETY[hra.pet.druh].nazev, hra.pet.uroven);
   if (rany.trnovaZbroj) pridej('trnovaZbroj', 'pasiva', PASIVY.trnovaZbroj.ikona, PASIVY.trnovaZbroj.nazev, hra.pasivy.trnovaZbroj ?? 0);
   if (rany.vlna) {
@@ -1934,6 +1987,8 @@ export function zasah(hra, n, kolik, zar = false, zdroj = null) {
 export function dejLektvary(hra, zasoba) {
   hra.lektvary = platneLektvary(zasoba);
   hra.silaLektvaru = 0;
+  hra.rychlostLektvaru = 0;
+  hra.regeneraceLektvaru = 0;
 }
 
 export function vypijLektvar(hra, id) {
@@ -1950,6 +2005,10 @@ export function vypijLektvar(hra, id) {
   } else if (id === 'stit') {
     if (h.stitHotov) return false;
     h.stitHotov = true;
+  } else if (id === 'rychlost') {
+    hra.rychlostLektvaru = hra.cas + def.trvani;
+  } else if (id === 'regenerace') {
+    hra.regeneraceLektvaru = hra.cas + def.trvani;
   } else return false;
   hra.lektvary[id] -= 1;
   zvuk(hra, id === 'sila' ? 'lektvarSila' : id === 'stit' ? 'lektvarStit' : 'lektvar');
@@ -2246,6 +2305,25 @@ function regeneruj(hra, dt) {
     cisloLeceni(hra, cele, true);
     hrdina.naRegeneraci -= cele;
     hrdina.doCislaRegenerace = CISLO_REGENERACE;
+  }
+}
+
+// Lektvar regenerace: podíl max. životů za sekundu, jen dokud časovač běží. Bez něj se hra nehne.
+function lektvarRegenerace(hra, dt) {
+  if (!(hra.regeneraceLektvaru > hra.cas) || hra.konec) return;
+  const hrdina = hra.hrdina;
+  if (hrdina.hp >= hrdina.maxHp) return;
+  const pred = hrdina.hp;
+  hrdina.hp = Math.min(hrdina.maxHp, hrdina.hp + hrdina.maxHp * LEKTVARY.regenerace.podil * dt);
+  const pribylo = hrdina.hp - pred;
+  if (!(pribylo > 0)) return;
+  hra.naRegeneraciLektvaru = (hra.naRegeneraciLektvaru ?? 0) + pribylo;
+  hra.doCislaLektvaru = (hra.doCislaLektvaru ?? 1) - dt;
+  if (hra.doCislaLektvaru <= 0 && hra.naRegeneraciLektvaru >= 1) {
+    const cele = Math.floor(hra.naRegeneraciLektvaru);
+    cisloLeceni(hra, cele);
+    hra.naRegeneraciLektvaru -= cele;
+    hra.doCislaLektvaru = 1;
   }
 }
 
@@ -3009,6 +3087,25 @@ const CISLA_ZBRANI = {
   granat: (g, n) => ({
     pocet: 1 + (g >= 2) + (g >= 4), nabiti: 2.4 * n, dosah: 230, polomer: g >= 3 ? 42 : 30,
     poskozeni: g >= 5 ? 22 : 14, trvani: g >= 3 ? 1.15 : 0.75,
+  }),
+  // hul: pocet strel naráz, zivot = jak dlouho letí
+  hul: (u, n) => ({
+    pocet: 1 + (u >= 2) + (u >= 4), nabiti: (u >= 3 ? 0.55 : 0.75) * n, poskozeni: u >= 5 ? 14 : 10, velikost: 5, zivot: 1.1,
+  }),
+  // runa: kruh na zemi, tik = jak často pálí
+  runa: (u, n) => ({
+    pocet: 1 + (u >= 2) + (u >= 4), nabiti: 1.6 * n, dosah: 220, polomer: u >= 3 ? 36 : 28,
+    trvani: u >= 3 ? 2.4 : 1.8, tik: 0.45, poskozeni: u >= 5 ? 8 : 5,
+  }),
+  // meteor: dopad a krátký kráter
+  meteor: (u, n) => ({
+    pocet: 1 + (u >= 2) + (u >= 4), nabiti: 2.2 * n, dosah: 240, polomer: u >= 3 ? 48 : 34,
+    poskozeni: u >= 5 ? 20 : 13, trvani: u >= 3 ? 1 : 0.7,
+  }),
+  // lahvice: střep při dopadu a louže, která ještě chvíli leptá
+  lahvice: (u, n) => ({
+    pocet: 1 + (u >= 2) + (u >= 4), nabiti: 1.8 * n, dosah: 210, polomer: u >= 3 ? 40 : 32,
+    poskozeni: u >= 5 ? 16 : 11, trvani: u >= 3 ? 2 : 1.4,
   }),
 };
 
@@ -4132,6 +4229,336 @@ function letiGranaty(hra, dt, s) {
   hra.vybuchyGranatu = hra.vybuchyGranatu.filter((v) => v.zivot > 0);
 }
 
+// Hůl, runa, meteor a lahvička. Stejná smlouva jako ostatní zbraně (zásah, ozvěna, bedna, pasivy),
+// do náhodné nabídky jdou až když je hrdina má.
+const RYCHLOST_HULE = 360;
+const MAX_HULE = 48;
+const MAX_RUN = 24;
+const LET_METEORU = 0.5;
+const TIK_METEORU = 0.4;
+const MAX_METEORU = 36;
+const TRVANI_VYBUCHU_METEORU = 0.32;
+const LET_LAHVICE = 0.38;
+const TIK_KALUZE = 0.4;
+const MAX_KALUZ = 36;
+const TRVANI_VYBUCHU_LAHVICE = 0.28;
+const ZAR_KALUZE = 0.4;
+
+function vystrelHul(hra, st) {
+  const { hrdina } = hra;
+  const nepritel = nejblizsi(hra);
+  const dosahBedny = nepritel ? Math.min(260, vzdalenost(nepritel, hrdina)) : 260;
+  const bedna = nejblizsiBedna(hra, dosahBedny);
+  const cil = bedna ?? nepritel;
+  if (!cil) return false;
+  const zaklad = Math.atan2(cil.y - hrdina.y, cil.x - hrdina.x);
+  for (let i = 0; i < st.pocet; i++) {
+    const uhel = zaklad + (i - (st.pocet - 1) / 2) * 0.16;
+    hra.hule.push({
+      x: hrdina.x, y: hrdina.y, vx: Math.cos(uhel) * RYCHLOST_HULE, vy: Math.sin(uhel) * RYCHLOST_HULE,
+      zivot: st.zivot, poskozeni: st.poskozeni, velikost: st.velikost,
+    });
+  }
+  if (hra.hule.length > MAX_HULE) hra.hule.splice(0, hra.hule.length - MAX_HULE);
+  zvuk(hra, 'hul');
+  return true;
+}
+
+function polozRuny(hra, st) {
+  const cile = cileGranatu(hra, st);
+  if (!cile.length) return false;
+  for (const cil of cile) {
+    hra.runy.push({
+      x: cil.x, y: cil.y, polomer: st.polomer, trvani: st.trvani, zivot: st.trvani, tik: 0, poskozeni: st.poskozeni,
+    });
+    for (const b of hra.bedny) {
+      if (!b.rozbita && vzdalenost(b, cil) < st.polomer + POLOMER_BEDNY / 2) rozbij(hra, b);
+    }
+  }
+  if (hra.runy.length > MAX_RUN) hra.runy.splice(0, hra.runy.length - MAX_RUN);
+  zvuk(hra, 'runa');
+  return true;
+}
+
+function hodMeteory(hra, st) {
+  const { hrdina } = hra;
+  const cile = cileGranatu(hra, st);
+  for (const cil of cile) {
+    hra.meteory.push({
+      x: hrdina.x, y: hrdina.y, odX: hrdina.x, odY: hrdina.y, tx: cil.x, ty: cil.y,
+      let: 0, fuse: LET_METEORU, horici: false, zivot: 0, tik: TIK_METEORU,
+      polomer: st.polomer, poskozeni: st.poskozeni, trvani: st.trvani,
+    });
+  }
+  if (hra.meteory.length > MAX_METEORU) hra.meteory.splice(0, hra.meteory.length - MAX_METEORU);
+  if (cile.length) zvuk(hra, 'meteor');
+  return cile.length;
+}
+
+function vybuchMeteoru(hra, g) {
+  g.horici = true;
+  g.zivot = g.trvani;
+  g.tik = TIK_METEORU;
+  hra.tres = Math.max(hra.tres, TRVANI_TRESU * 0.35);
+  hra.vybuchyMeteoru.push({ x: g.x, y: g.y, polomer: g.polomer, zivot: TRVANI_VYBUCHU_METEORU, max: TRVANI_VYBUCHU_METEORU });
+  for (const n of hra.nepratele) {
+    if (n.hp <= 0 || !viditelny(n) || vzdalenost(n, g) >= g.polomer + n.polomer / 2) continue;
+    zasah(hra, n, g.poskozeni, false, 'meteor');
+    odhodNepritele(n, g, 28);
+  }
+  for (const b of hra.bedny) {
+    if (!b.rozbita && vzdalenost(b, g) < g.polomer + POLOMER_BEDNY / 2) rozbij(hra, b);
+  }
+  rozprsk(hra, g.x, g.y, 'meteor', 8);
+}
+
+function hodLahvice(hra, st) {
+  const { hrdina } = hra;
+  const cile = cileGranatu(hra, st);
+  for (const cil of cile) {
+    hra.kaluze.push({
+      x: hrdina.x, y: hrdina.y, odX: hrdina.x, odY: hrdina.y, tx: cil.x, ty: cil.y,
+      let: 0, fuse: LET_LAHVICE, horici: false, zivot: 0, tik: TIK_KALUZE,
+      polomer: st.polomer, poskozeni: st.poskozeni, trvani: st.trvani,
+    });
+  }
+  if (hra.kaluze.length > MAX_KALUZ) hra.kaluze.splice(0, hra.kaluze.length - MAX_KALUZ);
+  if (cile.length) zvuk(hra, 'lahvice');
+  return cile.length;
+}
+
+function rozbijLahvici(hra, g) {
+  g.horici = true;
+  g.zivot = g.trvani;
+  g.tik = TIK_KALUZE;
+  hra.vybuchyLahvi.push({ x: g.x, y: g.y, polomer: g.polomer, zivot: TRVANI_VYBUCHU_LAHVICE, max: TRVANI_VYBUCHU_LAHVICE });
+  for (const n of hra.nepratele) {
+    if (n.hp <= 0 || !viditelny(n) || vzdalenost(n, g) >= g.polomer + n.polomer / 2) continue;
+    zasah(hra, n, g.poskozeni, false, 'lahvice');
+  }
+  for (const b of hra.bedny) {
+    if (!b.rozbita && vzdalenost(b, g) < g.polomer + POLOMER_BEDNY / 2) rozbij(hra, b);
+  }
+  rozprsk(hra, g.x, g.y, 'lahvice', 6);
+}
+
+function noveZbrane(hra, dt, s) {
+  const hul = hra.zbrane.hul;
+  if (hul) {
+    hul.nabiti = (hul.nabiti ?? 0) - dt;
+    if (hul.nabiti <= 0 && vystrelHul(hra, s.hul)) {
+      hul.nabiti = s.hul.nabiti;
+      ozvi(hra, hul);
+    }
+    ozvenaVystrelu(hra, hul, dt, () => vystrelHul(hra, s.hul));
+  }
+  for (const st of hra.hule) {
+    st.x += st.vx * dt;
+    st.y += st.vy * dt;
+    st.zivot -= dt;
+    if (st.zivot <= 0) continue;
+    const velikost = st.velikost ?? 5;
+    for (const n of hra.nepratele) {
+      if (n.hp > 0 && viditelny(n) && vzdalenost(st, n) < n.polomer + velikost) {
+        zasah(hra, n, st.poskozeni, false, 'hul');
+        st.zivot = 0;
+        break;
+      }
+    }
+    if (st.zivot <= 0) continue;
+    for (const b of hra.bedny) {
+      if (!b.rozbita && vzdalenost(st, b) < POLOMER_BEDNY + velikost) {
+        rozbij(hra, b);
+        st.zivot = 0;
+        break;
+      }
+    }
+  }
+  hra.hule = hra.hule.filter((st) => st.zivot > 0);
+
+  const runa = hra.zbrane.runa;
+  if (runa) {
+    runa.nabiti = (runa.nabiti ?? 0) - dt;
+    if (runa.nabiti <= 0 && polozRuny(hra, s.runa)) {
+      runa.nabiti = s.runa.nabiti;
+      ozvi(hra, runa);
+    }
+    ozvenaVystrelu(hra, runa, dt, () => polozRuny(hra, s.runa));
+  }
+  for (const p of hra.runy) {
+    p.zivot -= dt;
+    p.tik -= dt;
+    if (p.tik > 0) continue;
+    p.tik = s.runa.tik;
+    for (const n of hra.nepratele) {
+      if (n.hp > 0 && viditelny(n) && vzdalenost(n, p) < p.polomer + n.polomer / 2) zasah(hra, n, p.poskozeni, false, 'runa');
+    }
+    for (const b of hra.bedny) {
+      if (!b.rozbita && vzdalenost(b, p) < p.polomer + POLOMER_BEDNY / 2) rozbij(hra, b);
+    }
+  }
+  hra.runy = hra.runy.filter((p) => p.zivot > 0);
+
+  const meteor = hra.zbrane.meteor;
+  if (meteor) {
+    meteor.nabiti = (meteor.nabiti ?? 0) - dt;
+    if (meteor.nabiti <= 0 && hodMeteory(hra, s.meteor)) {
+      meteor.nabiti = s.meteor.nabiti;
+      ozvi(hra, meteor);
+    }
+    ozvenaVystrelu(hra, meteor, dt, () => hodMeteory(hra, s.meteor));
+  }
+  for (const g of hra.meteory) {
+    if (!g.horici) {
+      g.let += dt;
+      const t = Math.min(1, g.let / g.fuse);
+      g.x = g.odX + (g.tx - g.odX) * t;
+      g.y = g.odY + (g.ty - g.odY) * t;
+      if (t >= 1) vybuchMeteoru(hra, g);
+      continue;
+    }
+    g.zivot -= dt;
+    g.tik -= dt;
+    if (g.tik > 0) continue;
+    g.tik = TIK_METEORU;
+    const r = g.polomer * 0.55;
+    for (const n of hra.nepratele) {
+      if (n.hp > 0 && viditelny(n) && vzdalenost(n, g) < r + n.polomer / 2) {
+        zasah(hra, n, Math.max(1, Math.round(g.poskozeni * 0.2)), false, 'meteor');
+      }
+    }
+  }
+  hra.meteory = hra.meteory.filter((g) => !g.horici || g.zivot > 0);
+  for (const v of hra.vybuchyMeteoru) v.zivot -= dt;
+  hra.vybuchyMeteoru = hra.vybuchyMeteoru.filter((v) => v.zivot > 0);
+
+  const lahvice = hra.zbrane.lahvice;
+  if (lahvice) {
+    lahvice.nabiti = (lahvice.nabiti ?? 0) - dt;
+    if (lahvice.nabiti <= 0 && hodLahvice(hra, s.lahvice)) {
+      lahvice.nabiti = s.lahvice.nabiti;
+      ozvi(hra, lahvice);
+    }
+    ozvenaVystrelu(hra, lahvice, dt, () => hodLahvice(hra, s.lahvice));
+  }
+  for (const g of hra.kaluze) {
+    if (!g.horici) {
+      g.let += dt;
+      const t = Math.min(1, g.let / g.fuse);
+      g.x = g.odX + (g.tx - g.odX) * t;
+      g.y = g.odY + (g.ty - g.odY) * t;
+      if (t >= 1) rozbijLahvici(hra, g);
+      continue;
+    }
+    g.zivot -= dt;
+    g.tik -= dt;
+    if (g.tik > 0) continue;
+    g.tik = TIK_KALUZE;
+    for (const n of hra.nepratele) {
+      if (n.hp > 0 && viditelny(n) && vzdalenost(n, g) < g.polomer + n.polomer / 2) {
+        zasah(hra, n, Math.max(1, Math.round(g.poskozeni * ZAR_KALUZE)), false, 'lahvice');
+      }
+    }
+  }
+  hra.kaluze = hra.kaluze.filter((g) => !g.horici || g.zivot > 0);
+  for (const v of hra.vybuchyLahvi) v.zivot -= dt;
+  hra.vybuchyLahvi = hra.vybuchyLahvi.filter((v) => v.zivot > 0);
+}
+
+// Ruční kouzla (Z X C). Bot je nespouští, do rng vln nesahají.
+export const KOUZLA = {
+  ohen: { klavesa: 'z', nabiti: 1.35, poskozeni: 16, rychlost: 420, zivot: 0.85, velikost: 8 },
+  nova: { klavesa: 'x', nabiti: 7.5, poskozeni: 11, polomer: 88, zpomaleni: 1.5 },
+  blik: { klavesa: 'c', nabiti: 5.5, vzdalenost: 96 },
+};
+
+export function sesliKouzlo(hra, id, smer) {
+  const def = KOUZLA[id];
+  if (!def || !hra || hra.konec || hra.pauza || hra.volby || hra.obchod || hra.porovnani) return false;
+  const cd = hra.kouzlaCd ?? (hra.kouzlaCd = { ohen: 0, nova: 0, blik: 0 });
+  if (cd[id] > 0) return false;
+  const hrdina = hra.hrdina;
+  if (id === 'blik') {
+    let dx = smer?.dx || 0;
+    let dy = smer?.dy || 0;
+    const d = Math.hypot(dx, dy);
+    if (d > 0) { dx /= d; dy /= d; }
+    else { dx = hrdina.otoceny || 1; dy = 0; }
+    rozprsk(hra, hrdina.x, hrdina.y, 'kouzlo', 6);
+    hrdina.x += dx * def.vzdalenost;
+    hrdina.y += dy * def.vzdalenost;
+    if (dx !== 0) hrdina.otoceny = Math.sign(dx);
+    rozprsk(hra, hrdina.x, hrdina.y, 'kouzlo', 6);
+    zvuk(hra, 'blik');
+  } else if (id === 'nova') {
+    hra.novyMrazu.push({ x: hrdina.x, y: hrdina.y, polomer: def.polomer, zivot: 0.35, max: 0.35 });
+    for (const n of hra.nepratele) {
+      if (n.hp <= 0 || !viditelny(n) || vzdalenost(n, hrdina) >= def.polomer + n.polomer / 2) continue;
+      zasah(hra, n, def.poskozeni, false, 'kouzlo');
+      n.mrazKouzla = Math.max(n.mrazKouzla || 0, def.zpomaleni);
+    }
+    for (const b of hra.bedny) {
+      if (!b.rozbita && vzdalenost(b, hrdina) < def.polomer) rozbij(hra, b);
+    }
+    zvuk(hra, 'nova');
+  } else if (id === 'ohen') {
+    let dx = 0;
+    let dy = 0;
+    const cil = nejblizsi(hra);
+    if (cil) {
+      dx = cil.x - hrdina.x;
+      dy = cil.y - hrdina.y;
+    } else if (smer && (smer.dx || smer.dy)) {
+      dx = smer.dx;
+      dy = smer.dy;
+    } else {
+      dx = hrdina.otoceny || 1;
+      dy = 0;
+    }
+    const d = Math.hypot(dx, dy) || 1;
+    hra.ohne.push({
+      x: hrdina.x, y: hrdina.y, vx: (dx / d) * def.rychlost, vy: (dy / d) * def.rychlost,
+      zivot: def.zivot, poskozeni: def.poskozeni, velikost: def.velikost,
+    });
+    zvuk(hra, 'ohen');
+  } else return false;
+  cd[id] = def.nabiti;
+  return true;
+}
+
+function letiKouzla(hra, dt) {
+  const cd = hra.kouzlaCd;
+  if (cd) {
+    if (cd.ohen > 0) cd.ohen = Math.max(0, cd.ohen - dt);
+    if (cd.nova > 0) cd.nova = Math.max(0, cd.nova - dt);
+    if (cd.blik > 0) cd.blik = Math.max(0, cd.blik - dt);
+  }
+  for (const st of hra.ohne) {
+    st.x += st.vx * dt;
+    st.y += st.vy * dt;
+    st.zivot -= dt;
+    if (st.zivot <= 0) continue;
+    for (const n of hra.nepratele) {
+      if (n.hp > 0 && viditelny(n) && vzdalenost(st, n) < n.polomer + st.velikost) {
+        zasah(hra, n, st.poskozeni, false, 'kouzlo');
+        st.zivot = 0;
+        break;
+      }
+    }
+    if (st.zivot <= 0) continue;
+    for (const b of hra.bedny) {
+      if (!b.rozbita && vzdalenost(st, b) < POLOMER_BEDNY + st.velikost) {
+        rozbij(hra, b);
+        st.zivot = 0;
+        break;
+      }
+    }
+  }
+  hra.ohne = hra.ohne.filter((st) => st.zivot > 0);
+  for (const v of hra.novyMrazu) v.zivot -= dt;
+  hra.novyMrazu = hra.novyMrazu.filter((v) => v.zivot > 0);
+}
+
 // Výbava bossů. Po každé změně výbavy se spočítá znovu, co celá dává (ucinekVystroje), a do vlastností hrdiny
 // se promítne jen rozdíl proti minulému stavu: životy přičíst (přibyté i doléčí), násobky vydělit starým
 // a vynásobit novým, zbroj nastavit. Sundaný kus tak vrátí hrdinu přesně tam, kde byl.
@@ -4534,6 +4961,7 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
   const klouze = hrdina.naLedu && !(hrdina.poutnik > 0);
   const predX = hrdina.x;
   const predY = hrdina.y;
+  const zLektvaruRychlosti = hra.rychlostLektvaru > hra.cas ? 1 + LEKTVARY.rychlost.rychlost : 1;
   if (hrdina.odhozen > 0) {
     const kus = Math.min(dt, hrdina.odhozen);
     hrdina.x += hrdina.odhozVx * kus;
@@ -4544,7 +4972,7 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
   } else if (klouze) {
     // Na ledu se rychlost k řízení jen přibližuje (o led.prilnavost za sekundu): hrdina se rozjíždí pomalu,
     // po puštění dál klouže a zatáčí obloukem. Po odhození klouže dál směrem rány.
-    const rychlost = hrdina.rychlost * (hrdina.sit > 0 ? ZPOMALENI_SITI : 1);
+    const rychlost = hrdina.rychlost * (hrdina.sit > 0 ? ZPOMALENI_SITI : 1) * zLektvaruRychlosti;
     const cilX = delka > 0 ? (dx / delka) * rychlost : 0;
     const cilY = delka > 0 ? (dy / delka) * rychlost : 0;
     const k = 1 - Math.exp(-(mapa.led.prilnavost / (1 - Math.min(0.9, hrdina.ostruhy))) * dt);
@@ -4556,7 +4984,7 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
   } else if (delka > 0) {
     dx /= delka;
     dy /= delka;
-    const rychlost = hrdina.rychlost * (hrdina.sit > 0 ? ZPOMALENI_SITI : 1) * vBahne;
+    const rychlost = hrdina.rychlost * (hrdina.sit > 0 ? ZPOMALENI_SITI : 1) * vBahne * zLektvaruRychlosti;
     hrdina.x += dx * rychlost * dt;
     hrdina.y += dy * rychlost * dt;
     if (dx !== 0) hrdina.otoceny = Math.sign(dx);
@@ -4592,6 +5020,7 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
   hra.zablesk = Math.max(0, hra.zablesk - dt);
   hra.vybuch = Math.max(0, hra.vybuch - dt);
   regeneruj(hra, dt);
+  lektvarRegenerace(hra, dt);
   dobijStit(hra, dt);
   hrdina.doSani = Math.max(0, hrdina.doSani - dt);
   hra.ostny = Math.max(0, hra.ostny - dt);
@@ -4679,7 +5108,7 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
   const elity = hra.nepratele.filter((n) => n.elita);
   for (const n of hra.nepratele) {
     const d = vzdalenost(n, hrdina) || 1;
-    const brzda = brzdaTrnu(n) * brzdaSite(n) * brzdaMrazu(n) * brzdaZvonu(n) * brzdaKorenu(n) * brzdaOtresu(n);
+    const brzda = brzdaTrnu(n) * brzdaSite(n) * brzdaMrazu(n) * brzdaZvonu(n) * brzdaKorenu(n) * brzdaOtresu(n) * (n.mrazKouzla > 0 ? 0.45 : 1);
     const nPredX = n.x;
     const nPredY = n.y;
     // Koho drží kořeny, s tím ani odhození nehne (bosse kořeny jen brzdí).
@@ -4726,6 +5155,7 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
     n.zasahZrcadlem = Math.max(0, (n.zasahZrcadlem || 0) - dt);
     n.trny = Math.max(0, (n.trny || 0) - dt);
     n.mraz = Math.max(0, (n.mraz || 0) - dt);
+    n.mrazKouzla = Math.max(0, (n.mrazKouzla || 0) - dt);
     n.omracen = Math.max(0, (n.omracen || 0) - dt);
     n.odolny = Math.max(0, (n.odolny || 0) - dt);
     n.zasahCepem = Math.max(0, (n.zasahCepem || 0) - dt);
@@ -4877,6 +5307,8 @@ export function aktualizuj(hra, dt, vstup, sirka, vyska) {
   ohnivaStopa(hra, dt, s);
   letiKameny(hra, dt, s);
   letiGranaty(hra, dt, s);
+  noveZbrane(hra, dt, s);
+  letiKouzla(hra, dt);
   // Rázová vlna z výbavy Strážce
   razoveVlny(hra, dt);
   // Ozvěny zásahů (pasiva Ozvěna)
@@ -5290,7 +5722,7 @@ export function karta(hra, druh, id, rarita = 'bezna') {
 // váhu (pasiva vaha, jinak 1) a na kartu padne jeden los z rng jako dřív (se stejnými vahami vyjde stejná karta).
 export function nabidka(hra, minimum = 'bezna') {
   const moznosti = [
-    ...Object.keys(ZBRANE).map((id) => ['zbran', id]),
+    ...Object.keys(ZBRANE).filter((id) => !ZBRANE[id].mimoNabidku || (hra.zbrane[id]?.uroven > 0)).map((id) => ['zbran', id]),
     ...Object.keys(PASIVY).map((id) => ['pasiva', id]),
   ];
   const vaha = ([druh, id]) => (druh === 'pasiva' ? PASIVY[id].vaha ?? 1 : ZBRANE[id].vaha ?? 1);
