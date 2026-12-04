@@ -1586,6 +1586,8 @@ body.ovladac .jen-ovladac { display: inline; }
 .trida b { color: var(--mosaz); font-size: 16px; text-shadow: 0 2px 0 var(--noc); }
 .trida small { color: var(--pergamen-tlumeny); font-size: 12px; line-height: 1.35; }
 .trida .trida-vyhoda { color: var(--xp); }
+.trida-schopnosti { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.trida-schopnosti span { display: inline-flex; align-items: center; gap: 3px; }
 
 /* Začíná: ikona zbraně (sprite jako na kartě úrovně) a její jméno. */
 .trida .trida-zbran { display: flex; align-items: center; gap: 5px; color: var(--pergamen); }

@@ -1,5 +1,5 @@
 import { vytvorRng } from './rng.js';
-import { novaHra, aktualizuj, vyber, rozhodniKus, TRIDY, kup, odejdiOdKupce, prehod, PORADI_ZBOZI, hrozbaNavic, dejLektvary, vypijLektvar, spojZbran, EVOLUCE, SVATYNE, KOUZLA, sesliKouzlo } from './hra.js';
+import { novaHra, aktualizuj, vyber, rozhodniKus, TRIDY, kup, odejdiOdKupce, prehod, PORADI_ZBOZI, hrozbaNavic, dejLektvary, vypijLektvar, spojZbran, EVOLUCE, SVATYNE, KOUZLA, kouzlaTridy, sesliKouzlo } from './hra.js';
 import { kresli, kresliMenu } from './kresleni.js';
 import { dusZaHru, DUSE_ZA } from './duse.js';
 import {
@@ -56,7 +56,7 @@ let ukazanyCas = '';
 let horniOkraj;
 let ukazaneLektvary = '';
 let ukazaneKouzla = '';
-const KLAVESA_KOUZEL = Object.fromEntries(Object.entries(KOUZLA).map(([id, def]) => [def.klavesa, id]));
+const SLOT_KOUZLA = { z: 0, x: 1, c: 2 };
 
 function zmenVelikost() {
   platno.width = innerWidth;
@@ -71,6 +71,7 @@ function start() {
   hra = novaHra(vytvorRng(seminko), zvolenaTrida(), nactiDuse().vylepseni, zvolenaMapa(), petDoHry(nactiPety()));
   dejLektvary(hra, nactiLektvary());
   ukazaneLektvary = '';
+  postavKouzla();
   ukazaneKouzla = '';
   const dalsi = dalsiMapa(hra.mapa);
   mapaKOdemceni = dalsi && !odemceneMapy().includes(dalsi) ? dalsi : null;
@@ -571,7 +572,9 @@ function nakresliLektvary() {
 function postavKouzla() {
   const pasek = el('kouzla');
   pasek.replaceChildren();
-  for (const id of Object.keys(KOUZLA)) {
+  const ids = kouzlaTridy(hra?.trida);
+  const klavesy = ['Z', 'X', 'C'];
+  ids.forEach((id, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'kouzlo';
@@ -579,22 +582,24 @@ function postavKouzla() {
     const text = document.createElement('span');
     const klavesa = document.createElement('small');
     klavesa.className = 'kouzlo-klavesa';
-    klavesa.textContent = KOUZLA[id].klavesa.toUpperCase();
+    klavesa.textContent = klavesy[i];
     const zbyva = document.createElement('b');
     text.append(klavesa, zbyva);
-    b.append(obrazekSpritu(id, 3), text);
+    b.append(obrazekSpritu(KOUZLA[id].ikona, 3), text);
     pasek.append(b);
-  }
+  });
   popisKouzel();
 }
 
 function popisKouzel() {
-  for (const id of Object.keys(KOUZLA)) {
+  const ids = kouzlaTridy(hra?.trida);
+  const klavesy = ['Z', 'X', 'C'];
+  ids.forEach((id, i) => {
     const b = document.querySelector(`#kouzla [data-kouzlo="${id}"]`);
     if (!b) return;
     b.title = t(`kouzla.${id}.popis`);
-    b.setAttribute('aria-label', `${KOUZLA[id].klavesa.toUpperCase()} ${t(`kouzla.${id}.nazev`)}`);
-  }
+    b.setAttribute('aria-label', `${klavesy[i]} ${t(`kouzla.${id}.nazev`)}`);
+  });
 }
 
 function sesli(id) {
@@ -604,11 +609,12 @@ function sesli(id) {
 
 function nakresliKouzla() {
   if (!hra?.kouzlaCd) return;
-  const zbyva = Object.keys(KOUZLA).map((id) => (hra.kouzlaCd[id] > 0 ? Math.ceil(hra.kouzlaCd[id]) : 0));
-  const klic = zbyva.join(',');
+  const ids = kouzlaTridy(hra.trida);
+  const zbyva = ids.map((id) => (hra.kouzlaCd[id] > 0 ? Math.ceil(hra.kouzlaCd[id]) : 0));
+  const klic = `${hra.trida}:${zbyva.join(',')}`;
   if (klic === ukazaneKouzla) return;
   ukazaneKouzla = klic;
-  Object.keys(KOUZLA).forEach((id, i) => {
+  ids.forEach((id, i) => {
     const b = document.querySelector(`#kouzla [data-kouzlo="${id}"]`);
     if (!b) return;
     b.querySelector('b').textContent = zbyva[i] > 0 ? String(zbyva[i]) : '';
@@ -848,9 +854,10 @@ addEventListener('keydown', (e) => {
     if (!e.repeat) pijLektvar(KLAVESA_LEKTVARU[k]);
     return;
   }
-  if (KLAVESA_KOUZEL[k]) {
+  if (SLOT_KOUZLA[k] !== undefined) {
     e.preventDefault();
-    if (!e.repeat) sesli(KLAVESA_KOUZEL[k]);
+    const id = hra ? kouzlaTridy(hra.trida)[SLOT_KOUZLA[k]] : null;
+    if (!e.repeat && id) sesli(id);
     return;
   }
   if (k === 'f') {

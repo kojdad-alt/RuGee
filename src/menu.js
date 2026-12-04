@@ -2,7 +2,7 @@
 // Novou záložku přidáš do ZALOZKY (nazev + vypln(panel)), tlačítko i ovládání šipkami se udělají samy.
 // Tlačítka, která záložka do panelu přidá, jdou taky vybírat šipkami a Enterem.
 import { sprity } from './sprity.js';
-import { TRIDY, ZBRANE, BOSSOVE, platnaTrida, silaHrozby, obtiznostMapy, poradiBossu } from './hra.js';
+import { TRIDY, ZBRANE, BOSSOVE, platnaTrida, silaHrozby, obtiznostMapy, poradiBossu, KOUZLA, kouzlaTridy } from './hra.js';
 import {
   nactiRekord, nactiTridu, ulozTridu, nactiDuse, ulozDuse, nactiNastaveni, ulozNastaveni, nactiSbirku, nactiMapu, ulozMapu,
   odemceneMapy, zajistiProfily, seznamProfilu, aktivniProfil, vytvorProfil, prejmenujProfil, prepniProfil, smazProfil,
@@ -173,11 +173,19 @@ function vyplnPostavy(panel) {
     const zbran = ZBRANE[tr.zbran];
     const zacina = prvek('small', 'trida-zbran', t('menu.postavy.zacina'));
     zacina.append(obrazekSpritu(zbran.ikona, 2), prvek('span', '', zbran.nazev));
+    const schopnosti = prvek('small', 'trida-schopnosti');
+    const klavesy = ['Z', 'X', 'C'];
+    kouzlaTridy(id).forEach((kid, i) => {
+      const kus = prvek('span', '');
+      kus.append(obrazekSpritu(KOUZLA[kid].ikona, 2), document.createTextNode(` ${klavesy[i]} ${t(`kouzla.${kid}.nazev`)}`));
+      schopnosti.append(kus);
+    });
     const text = prvek('span', 'trida-text');
     text.append(
       prvek('b', '', tr.nazev),
       zacina,
       prvek('small', 'trida-vyhoda', tr.vyhoda),
+      schopnosti,
       prvek('small', '', tr.popis),
     );
     karta.append(portret(id), text, prvek('span', 'trida-stitek', t('menu.zvoleno')));

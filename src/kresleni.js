@@ -1314,9 +1314,13 @@ function rpgNaZemi(ctx, hra, naObrazovce, sirka, vyska) {
   for (const st of hra.ohne ?? []) {
     const p = naObrazovce(st);
     if (mimo(p, 16)) continue;
-    ctx.fillStyle = '#7a2b2e';
+    const barvy = {
+      ohen: ['#7a2b2e', '#ffb347'], led: ['#3e5684', '#b8fff5'], blesk: ['#5c5b70', '#fff3b0'],
+      jed: ['#26552a', '#9be08a'], svetlo: ['#8a5a35', '#fff3b0'], kamen: ['#4a3530', '#b9c2cc'], hvezda: ['#5e2f86', '#d6a9f2'],
+    }[st.barva] ?? ['#7a2b2e', '#ffb347'];
+    ctx.fillStyle = barvy[0];
     ctx.fillRect(Math.round(p.x - 6), Math.round(p.y - 6), 12, 12);
-    ctx.fillStyle = '#ffb347';
+    ctx.fillStyle = barvy[1];
     ctx.fillRect(Math.round(p.x - 4), Math.round(p.y - 4), 8, 8);
   }
   for (const p of hra.runy ?? []) {
@@ -1366,12 +1370,24 @@ function rpgNaZemi(ctx, hra, naObrazovce, sirka, vyska) {
     kruhNaZemi(ctx, p.x, p.y, vb.polomer * (0.4 + 0.6 * t));
     ctx.restore();
   }
+  for (const p of hra.zonyKouzel ?? []) {
+    const q = naObrazovce(p);
+    if (mimo(q, p.polomer)) continue;
+    const zbyva = Math.max(0, Math.min(1, p.zivot / (p.trvani || 1)));
+    const barva = { past: '#5fae4e', mouka: '#e8e2d0', kyselina: '#9be08a', runa: '#4fd6c9' }[p.barva] ?? '#4fd6c9';
+    ctx.save();
+    ctx.globalAlpha = 0.28 + 0.4 * zbyva;
+    ctx.fillStyle = barva;
+    kruhNaZemi(ctx, q.x, q.y, p.polomer);
+    ctx.restore();
+  }
   for (const v of hra.novyMrazu ?? []) {
     const p = naObrazovce(v);
     const t = 1 - v.zivot / (v.max || 0.35);
+    const barva = { led: '#b8fff5', kamen: '#b9c2cc', svetlo: '#fff3b0', jed: '#9be08a', ohen: '#ffb347', blesk: '#dfe8ff', runa: '#4fd6c9' }[v.barva] ?? '#b8fff5';
     ctx.save();
     ctx.globalAlpha = 1 - t;
-    ctx.fillStyle = '#b8fff5';
+    ctx.fillStyle = barva;
     kruhNaZemi(ctx, p.x, p.y, v.polomer * (0.35 + 0.65 * t));
     ctx.restore();
   }

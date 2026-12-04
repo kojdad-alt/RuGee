@@ -9,21 +9,21 @@
 // - Skripty a styl mají v adrese otisk (?v=…), takže jsou neměnné a berou se z keše. Co v keši není (nová verze
 //   stránky, ke které se nový worker ještě instaluje), jde ze sítě.
 // verze: začátek (generuje node nastroje/verze.mjs, ručně neupravovat)
-const VERZE = 'c68be3e1';
+const VERZE = 'deb0669f';
 const SOUBORY = [
   './',
-  './style.css?v=9415b2cf',
+  './style.css?v=c506181b',
   './src/aplikace.js?v=b374be02',
   './src/barvy.js?v=17c49c1b',
   './src/duse.js?v=15fc9cc1',
-  './src/hra.js?v=410f900e',
-  './src/kresleni.js?v=61eeb05f',
+  './src/hra.js?v=ae9768f6',
+  './src/kresleni.js?v=dfbc8676',
   './src/lektvary.js?v=28476b08',
   './src/lihen.js?v=83b3f791',
   './src/louka.js?v=fd24061d',
-  './src/main.js?v=e8972d69',
+  './src/main.js?v=4429a4c4',
   './src/mapy.js?v=2f534992',
-  './src/menu.js?v=1c86c8ca',
+  './src/menu.js?v=16927117',
   './src/obchod.js?v=9adaeef4',
   './src/osvetleni.js?v=5f86fef8',
   './src/ovladac.js?v=2ac9ac15',
@@ -42,10 +42,10 @@ const SOUBORY = [
   './src/vystroj.js?v=217eae86',
   './src/vzory.js?v=a74be1f5',
   './src/zvuk.js?v=78e3ba70',
-  './src/texty/cs.js?v=fb1a3d23',
-  './src/texty/en.js?v=03f58eb7',
-  './src/texty/ru.js?v=f6b1662a',
-  './src/texty/uk.js?v=d5c2d1a5',
+  './src/texty/cs.js?v=e52a7cca',
+  './src/texty/en.js?v=d22fa55f',
+  './src/texty/ru.js?v=e5973a50',
+  './src/texty/uk.js?v=363a7f5a',
   './src/shadery/obraz-pixel.glsl?v=ccac4bd3',
   './src/shadery/obraz-vrchol.glsl?v=e885302b',
   './src/shadery/svetla-pixel.glsl?v=64aeaa2c',
